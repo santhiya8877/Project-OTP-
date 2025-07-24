@@ -1,4 +1,4 @@
-// src/pages/Home/HomePage.jsx
+import api from "../../services/api";
 import React, { useState, useEffect } from "react";
 import {
   FaBars,
@@ -22,21 +22,30 @@ export default function Home() {
 
   const isLoggedIn = !!localStorage.getItem("token");
 
-  useEffect(() => {
-    if (isLoggedIn) {
-      axios
-        .get("http://localhost:8000/api/profile/", {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-          },
-        })
-        .then((res) => {
-          if (res.data.image) {
-            setProfileImage(`http://localhost:8000${res.data.image}`);
-          }
-        });
-    }
-  }, []);
+useEffect(() => {
+  if (isLoggedIn) {
+    axios
+      .get("http://localhost:8000/api/profile/", {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      })
+      .then((res) => {
+        if (res.data.image) {
+          setProfileImage(`http://localhost:8000${res.data.image}`);
+        } else {
+          // 👇 Redirect to edit-profile if image not uploaded yet
+          navigate("/edit-profile");
+        }
+      })
+      .catch((err) => {
+        console.error("Profile fetch error", err);
+        navigate("/edit-profile");
+      });
+  }
+}, []);
+
+
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -57,9 +66,14 @@ export default function Home() {
         <div className="header-right">
           {isLoggedIn ? (
             <>
-              {profileImage && (
-                <img src={profileImage} alt="Profile" className="nav-profile" />
-              )}
+              <img
+  src={profileImage || "/default-profile.png"}
+  alt="Profile"
+  className="nav-profile"
+  onClick={() => navigate("/view-profile")}
+  style={{ cursor: "pointer" }}
+/>
+
               <button className="auth-btn logout" onClick={handleLogout}>
                 Logout
               </button>

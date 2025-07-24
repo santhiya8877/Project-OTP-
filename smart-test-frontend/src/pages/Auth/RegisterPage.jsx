@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import "../../styles/RegisterPage.css";
 import regpic from "../../assets/regpic2.png";
+import api from "../../services/api";
 
 const Register = () => {
   const navigate = useNavigate();
@@ -29,8 +30,10 @@ const Register = () => {
         email: formData.email,
         password: formData.password,
       });
-      navigate("/edit-profile");
+navigate("/login");
+
     } catch (error) {
+      console.log("Registration error:", error.response?.data || error.message); // ✅ ADDED THIS LINE
       alert("Registration failed. Please try again.");
     }
   };
@@ -91,3 +94,4 @@ const Register = () => {
 };
 
 export default Register;
+

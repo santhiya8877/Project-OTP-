@@ -1,7 +1,10 @@
+
+
 body {
   background-color: white;
   margin: 0;
-  overflow: hidden;
+  overflow-x: hidden; 
+ 
 }
 
 .edit-profile-page {
@@ -28,6 +31,8 @@ body {
   flex-direction: column;
   align-items: center;
   background-color: #f2e7fc;
+  z-index: 2;
+  position: relative;
 }
 
 .profile-image-wrapper {
@@ -102,6 +107,9 @@ input[type="date"] {
   border-radius: 8px;
   cursor: pointer;
   transition: background 0.3s ease;
+    position: relative;
+  z-index: 10;
+  pointer-events: all;
 }
 
 .save-btn:hover {
@@ -116,6 +124,9 @@ input[type="date"] {
   align-items: center;
   justify-content: center;
   padding: 30px;
+  pointer-events: none;
+  position: relative;
+  z-index: 1;
 }
 
 .side-image {

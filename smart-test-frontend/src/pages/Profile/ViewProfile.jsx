@@ -1,6 +1,6 @@
-// src/pages/profile/ViewProfile.jsx
 import React, { useEffect, useState } from 'react';
 import '../../styles/ViewProfile.css';
+import api from "../../services/api";
 import {
   FaBirthdayCake,
   FaMapMarkerAlt,
@@ -85,3 +85,6 @@ export default function ViewProfile() {
     </div>
   );
 }
+
+
+

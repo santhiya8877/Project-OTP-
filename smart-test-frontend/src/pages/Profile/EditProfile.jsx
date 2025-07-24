@@ -1,6 +1,6 @@
-// src/pages/profile/EditProfile.jsx
 import React, { useEffect, useState } from "react";
 import "../../styles/EditProfile.css";
+import api from "../../services/api";
 import { FaPen } from "react-icons/fa";
 import axios from "axios";
 
@@ -110,13 +110,14 @@ export default function EditProfile() {
               type="text"
               name="username"
               value={profile.username}
-              readOnly
+              onChange={handleChange}
+              
             />
             <input
               type="email"
               name="email"
               value={profile.email}
-              readOnly
+              onChange={handleChange}
             />
             <input
               type="tel"

@@ -2,10 +2,10 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import "../../styles/LoginPage.css";
-
+import api from "../../services/api";
 const Login = () => {
   const navigate = useNavigate();
-  const [formData, setFormData] = useState({ email: "", password: "" });
+  const [formData, setFormData] = useState({ username: "", password: "" });
 
   const handleChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -28,13 +28,13 @@ const Login = () => {
         <p className="subtitle">Welcome back! Please login to continue</p>
         <form onSubmit={handleSubmit} className="login-form">
           <input
-            type="email"
-            name="email"
-            placeholder="Email Address"
-            value={formData.email}
-            onChange={handleChange}
-            required
-          />
+  type="text"
+  name="username"
+  placeholder="Username"
+  value={formData.username}
+  onChange={handleChange}
+/>
+
           <input
             type="password"
             name="password"
