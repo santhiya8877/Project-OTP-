@@ -40,7 +40,8 @@ export default function ViewProfile() {
               className="profile-pic"
             />
           </div>
-          <h2 className="name">{data.first_name} {data.last_name}</h2>
+          <h2 className="name">{data.first_name || ""} {data.last_name || ""}</h2>
+
           <p className="role">{data.username}</p>
           <p className="quote">
             “Learning never stops. Push forward with every test you take.”
@@ -49,19 +50,19 @@ export default function ViewProfile() {
           <div className="info-enhanced">
             <div className="info-item">
               <FaBirthdayCake className="info-icon" />
-              <span><strong>DOB:</strong> {data.dob}</span>
+              <span><strong>DOB:</strong> {data.dob || "Not set"}</span>
             </div>
             <div className="info-item">
               <FaHeart className="info-icon" />
-              <span><strong>Gender:</strong> {data.gender}</span>
+              <span><strong>Gender:</strong> {data.gender || "Not set"}</span>
             </div>
             <div className="info-item">
               <FaMapMarkerAlt className="info-icon" />
-              <span><strong>Email:</strong> {data.email}</span>
+              <span><strong>Email:</strong> {data.email || "Not set"}</span>
             </div>
             <div className="info-item">
               <FaPlane className="info-icon" />
-              <span><strong>Mobile:</strong> {data.mobile}</span>
+             <span><strong>Mobile:</strong> {data.mobile || "Not set"}</span>
             </div>
           </div>
 

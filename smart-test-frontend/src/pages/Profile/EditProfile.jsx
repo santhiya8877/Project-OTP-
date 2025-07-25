@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import "../../styles/EditProfile.css";
-import api from "../../services/api";
 import { FaPen } from "react-icons/fa";
 import axios from "axios";
 
@@ -20,13 +19,25 @@ export default function EditProfile() {
 
   const fetchProfile = async () => {
     try {
+      const token = localStorage.getItem("token");
       const res = await axios.get("http://localhost:8000/api/profile/", {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+          Authorization: `Bearer ${token}`,
         },
       });
-      setProfile(res.data);
-      if (res.data.image) setPreview(`http://localhost:8000${res.data.image}`);
+
+      const user = res.data;
+      const profileData = {
+        username: user.username,
+        email: user.email,
+        ...user.profile, // first_name, last_name, mobile, gender, dob, image
+      };
+
+      setProfile(profileData);
+
+      if (user.profile.image) {
+        setPreview(`http://localhost:8000${user.profile.image}`);
+      }
     } catch (err) {
       console.error("Fetch profile error", err);
     }
@@ -49,17 +60,32 @@ export default function EditProfile() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
+      const token = localStorage.getItem("token");
       const form = new FormData();
-      Object.keys(profile).forEach((key) => {
-        form.append(key, profile[key]);
-      });
 
-      await axios.put("http://localhost:8000/api/profile/", form, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-          "Content-Type": "multipart/form-data",
-        },
-      });
+      form.append("first_name", profile.first_name);
+      form.append("last_name", profile.last_name);
+      form.append("mobile", profile.mobile);
+      form.append("gender", profile.gender);
+      form.append("dob", profile.dob);
+
+      if (profile.image && typeof profile.image !== "string") {
+        form.append("image", profile.image);
+      }
+
+    await axios
+  .put("http://localhost:8000/api/edit-profile/", form, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "multipart/form-data",
+    },
+  })
+  .then(() => {
+    alert("Profile updated!");
+    window.location.href = "/view-profile";  // redirect after success
+  });
+
+
 
       alert("Profile updated!");
     } catch (err) {
@@ -111,13 +137,14 @@ export default function EditProfile() {
               name="username"
               value={profile.username}
               onChange={handleChange}
-              
+              readOnly
             />
             <input
               type="email"
               name="email"
               value={profile.email}
               onChange={handleChange}
+              readOnly
             />
             <input
               type="tel"

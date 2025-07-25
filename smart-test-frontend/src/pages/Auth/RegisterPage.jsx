@@ -33,9 +33,18 @@ const Register = () => {
 navigate("/login");
 
     } catch (error) {
-      console.log("Registration error:", error.response?.data || error.message); // ✅ ADDED THIS LINE
+  if (error.response && error.response.data) {
+    const errorData = error.response.data;
+    if (errorData.username) {
+      alert(`Username: ${errorData.username[0]}`);
+    } else if (errorData.email) {
+      alert(`Email: ${errorData.email[0]}`);
+    } else {
       alert("Registration failed. Please try again.");
     }
+  }
+}
+
   };
 
   return (

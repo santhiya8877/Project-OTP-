@@ -1,12 +1,8 @@
 import api from "../../services/api";
 import React, { useState, useEffect } from "react";
-import {
-  FaBars,
-  FaTimes,
-  FaBook,
-  FaChalkboardTeacher,
-  FaUserGraduate
-} from "react-icons/fa";
+import { FaBars, FaTimes, FaBook, FaChalkboardTeacher, FaUserGraduate, FaPen } from "react-icons/fa";
+
+
 import { Link, useNavigate } from "react-router-dom";
 import "../../styles/HomePage.css";
 import axios from "axios";
@@ -34,16 +30,17 @@ useEffect(() => {
         if (res.data.image) {
           setProfileImage(`http://localhost:8000${res.data.image}`);
         } else {
-          // 👇 Redirect to edit-profile if image not uploaded yet
-          navigate("/edit-profile");
+          // ✅ Don't navigate, just leave profileImage as null
+          console.log("No profile image set yet");
         }
       })
       .catch((err) => {
         console.error("Profile fetch error", err);
-        navigate("/edit-profile");
+        // ✅ Still stay on Home, don't navigate
       });
   }
 }, []);
+
 
 
 
@@ -94,6 +91,8 @@ useEffect(() => {
             <li><FaBook className="icon" /> Tests</li>
             <li><FaChalkboardTeacher className="icon" /> Courses</li>
             <li><FaUserGraduate className="icon" /> Profile</li>
+            <li onClick={() => navigate("/view-profile")}><FaUserGraduate className="icon" /> View Profile</li>
+  <li onClick={() => navigate("/edit-profile")}><FaPen className="icon" /> Edit Profile</li>
           </ul>
         </nav>
       </aside>
