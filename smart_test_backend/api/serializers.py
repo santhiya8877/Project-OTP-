@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from django.contrib.auth.models import User
 from .models import UserProfile
+from api.models import Question, Subject,Option # ✅ CORRECT
 
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True)
@@ -33,3 +34,39 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ['id', 'username', 'email', 'profile']
+class OptionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Option
+        fields = ['id', 'text', 'is_correct']
+
+class QuestionSerializer(serializers.ModelSerializer):
+    options = OptionSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Question
+        fields = ['id', 'question_text', 'difficulty', 'options']
+
+class AddOptionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Option
+        fields = ['text', 'is_correct']
+
+class AddQuestionSerializer(serializers.ModelSerializer):
+    options = AddOptionSerializer(many=True)
+
+    class Meta:
+        model = Question
+        fields = ['subject', 'question_text', 'difficulty', 'correct_count', 'wrong_count', 'options']
+
+
+    def create(self, validated_data):
+        options_data = validated_data.pop('options')
+        question = Question.objects.create(**validated_data)
+        for opt in options_data:
+            Option.objects.create(question=question, **opt)
+        return question
+
+class SubjectSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Subject
+        fields = ['id', 'name']

@@ -19,7 +19,17 @@ class ViewProfileView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        serializer = UserSerializer(request.user)
-        return Response(serializer.data)
+        user = request.user
+        profile = user.userprofile
 
-
+        response_data = {
+            "username": user.username,
+            "email": user.email,
+            "first_name": profile.first_name,
+            "last_name": profile.last_name,
+            "mobile": profile.mobile,
+            "gender": profile.gender,
+            "dob": profile.dob,
+            "image": profile.image.url if profile.image else None
+        }
+        return Response(response_data)

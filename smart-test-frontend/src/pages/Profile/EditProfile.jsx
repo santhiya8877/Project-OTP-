@@ -73,17 +73,17 @@ export default function EditProfile() {
         form.append("image", profile.image);
       }
 
-    await axios
-  .put("http://localhost:8000/api/edit-profile/", form, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "multipart/form-data",
-    },
-  })
-  .then(() => {
-    alert("Profile updated!");
-    window.location.href = "/view-profile";  // redirect after success
-  });
+   await axios.put("http://localhost:8000/api/edit-profile/", form, {
+  headers: {
+    Authorization: `Bearer ${token}`,
+    "Content-Type": "multipart/form-data",
+  },
+});
+
+localStorage.setItem("updated", Date.now()); // ✅ Store timestamp to trigger reload
+alert("Profile updated!");
+navigate("/home"); // ✅ Redirect to Home
+
 
 
 

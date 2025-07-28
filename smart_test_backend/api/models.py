@@ -12,3 +12,26 @@ class UserProfile(models.Model):
 
     def __str__(self):
         return self.user.username
+class Subject(models.Model):
+    name = models.CharField(max_length=100)
+
+    def __str__(self):
+        return self.name
+
+class Question(models.Model):
+    subject = models.ForeignKey(Subject, on_delete=models.CASCADE)  # Foreign key to Subject
+    question_text = models.CharField(max_length=255)
+    difficulty = models.CharField(max_length=10, choices=[('easy', 'Easy'), ('medium', 'Medium'), ('hard', 'Hard')])
+    correct_count = models.IntegerField(default=0)
+    wrong_count = models.IntegerField(default=0)
+
+    def __str__(self):
+        return self.question_text
+
+class Option(models.Model):
+    question = models.ForeignKey(Question, on_delete=models.CASCADE, related_name='options')
+    text = models.CharField(max_length=255)
+    is_correct = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f"{self.question.question_text} - {self.text}"

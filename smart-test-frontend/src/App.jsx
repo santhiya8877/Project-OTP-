@@ -8,6 +8,13 @@ import LoginPage from "./pages/Auth/LoginPage";
 import ForgotPassword from "./pages/Auth/Forgotpassword";
 import EditProfile from "./pages/Profile/EditProfile";
 import ViewProfile from "./pages/Profile/ViewProfile";
+import TestPage from './pages/Test/TestPage';
+import ResultPage from './pages/Result/ResultPage';
+import AddQuestionPage from './pages/Admin/AddQuestionPage';
+import EditQuestionPage from './pages/Admin/EditQuestionPage';
+import SubjectsPage from './pages/Subject/SubjectsPage';
+
+import './index.css'; 
 
 
 {/*import DashboardHome from "./pages/UserDashboard/DashboardHome";
@@ -47,6 +54,11 @@ export default function App() {
         {/* <Route path="/admin/users" element={<ManageUsers />} />*/}
         {/* <Route path="/admin/analytics" element={<ViewQuestionAnalytics />} />*/}
         {/* <Route path="/admin/update-status" element={<UpdateStatus />} />*/}
+         <Route path="/subjects" element={<SubjectsPage />} />
+        <Route path="/test/:subjectId" element={<TestPage />} />
+        <Route path="/result" element={<ResultPage />} />
+        <Route path="/admin/add-question" element={<AddQuestionPage />} />
+        <Route path="/admin/edit-question/:id" element={<EditQuestionPage />} />
         
       </Routes>
     </Router>

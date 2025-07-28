@@ -29,17 +29,10 @@ useEffect(() => {
       .then((res) => {
         if (res.data.image) {
           setProfileImage(`http://localhost:8000${res.data.image}`);
-        } else {
-          // ✅ Don't navigate, just leave profileImage as null
-          console.log("No profile image set yet");
         }
-      })
-      .catch((err) => {
-        console.error("Profile fetch error", err);
-        // ✅ Still stay on Home, don't navigate
       });
   }
-}, []);
+}, [localStorage.getItem("updated")]);  // ✅ add this dependency
 
 
 
