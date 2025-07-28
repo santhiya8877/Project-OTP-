@@ -19,6 +19,8 @@ const Login = () => {
       });
 
       localStorage.setItem("token", response.data.access);
+      localStorage.setItem("user_id", response.data.user_id); // store user id if you return it from backend
+
       navigate("/");
     } catch (error) {
       console.error("Login error:", error.response?.data || error.message);

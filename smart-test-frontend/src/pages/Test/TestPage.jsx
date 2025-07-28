@@ -7,7 +7,8 @@ const TestPage = () => {
   const { subjectId } = useParams();  // ✅ Get subjectId from URL params
   const [question, setQuestion] = useState(null);
   const [selectedOptionId, setSelectedOptionId] = useState(null);
-  const [userId] = useState("user123"); // Replace with actual user logic
+ const userId = localStorage.getItem("user_id");
+ // Replace with actual user logic
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {

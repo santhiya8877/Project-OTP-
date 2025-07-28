@@ -81,7 +81,18 @@ useEffect(() => {
         <nav>
           <ul>
             <li><FaUserGraduate className="icon" /> Dashboard</li>
-            <li><FaBook className="icon" /> Tests</li>
+            <li
+  onClick={() => {
+    if (isLoggedIn) {
+      navigate("/subjects");
+    } else {
+      navigate("/login");
+    }
+  }}
+>
+  <FaBook className="icon" /> Tests
+</li>
+
             <li><FaChalkboardTeacher className="icon" /> Courses</li>
             <li><FaUserGraduate className="icon" /> Profile</li>
             <li onClick={() => navigate("/view-profile")}><FaUserGraduate className="icon" /> View Profile</li>

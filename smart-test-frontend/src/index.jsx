@@ -10,6 +10,7 @@ import ReactDOM from "react-dom/client";
 import "./index.css";           // Global CSS
 import App from "./App";        // Main App component
 import reportWebVitals from "./reportWebVitals"; // Optional: for performance measuring
+import './index.css';  // Tailwind styles included
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
@@ -19,4 +20,4 @@ root.render(
 );
 
 // Optional: performance monitoring
-reportWebVitals(); // You can log to console or send to an endpoint
+reportWebVitals(console.log); // You can log to console or send to an endpoint
