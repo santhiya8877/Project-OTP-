@@ -1,0 +1,174 @@
+.dashboard-container {
+  display: flex;
+  min-height: 100vh;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(to right, #f0f2f5, #e4ecf7);
+}
+
+/* Sidebar */
+.dashboard-sidebar {
+  width: 240px;
+  background: #1e2a38;
+  color: #ffffff;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-profile {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.sidebar-profile img {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 3px solid #f39c12;
+}
+
+.sidebar-profile h3 {
+  margin: 10px 0 5px;
+  font-size: 1.1rem;
+}
+
+.sidebar-profile span {
+  font-size: 0.85rem;
+  color: #dcdcdc;
+}
+
+.sidebar-links {
+  list-style: none;
+  padding: 0;
+}
+
+.sidebar-links li {
+  margin: 15px 0;
+}
+
+.sidebar-links a,
+.sidebar-links button {
+  text-decoration: none;
+  color: #ffffff;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: 0.3s ease;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 5px;
+  width: 100%;
+  text-align: left;
+}
+
+.sidebar-links a:hover,
+.sidebar-links button:hover {
+  background-color: #34495e;
+}
+
+/* Main dashboard area */
+.dashboard-main {
+  flex-grow: 1;
+  padding: 30px;
+}
+
+.dashboard-main h1 {
+  font-size: 1.8rem;
+  margin-bottom: 25px;
+  color: #2c3e50;
+}
+
+/* Stats section */
+.dashboard-stats {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
+
+.stat-box {
+  flex: 1 1 200px;
+  background: #ffffff;
+  border-left: 5px solid #3498db;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.stat-box h2 {
+  font-size: 2rem;
+  color: #2c3e50;
+}
+
+.stat-box p {
+  font-size: 1rem;
+  color: #555;
+  margin-top: 5px;
+}
+
+/* Sections (like upcoming tests, summary, etc.) */
+.dashboard-sections {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.section {
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.section h2 {
+  font-size: 1.2rem;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.section p {
+  font-size: 0.95rem;
+  color: #555;
+  margin-bottom: 10px;
+}
+
+.section ul {
+  list-style: disc inside;
+  color: #333;
+  padding-left: 10px;
+}
+
+.logout-btn {
+  background-color: #e74c3c;
+  color: white;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 5px;
+  margin-top: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+  transition: background 0.3s ease;
+}
+
+.logout-btn:hover {
+  background-color: #c0392b;
+}
+.sidebar-links li,
+.sidebar-links li button {
+  cursor: pointer;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  transition: background 0.3s;
+}
+
+.sidebar-links li:hover,
+.sidebar-links li button:hover {
+  background: #eee;
+  border-radius: 8px;
+}

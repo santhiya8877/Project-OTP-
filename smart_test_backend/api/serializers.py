@@ -28,12 +28,18 @@ class UserProfileSerializer(serializers.ModelSerializer):
         fields = ['first_name', 'last_name', 'mobile', 'gender', 'dob', 'image']
 
 
+class UserProfileSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = UserProfile
+        fields = ['first_name', 'last_name', 'mobile', 'gender', 'dob', 'image']
+
 class UserSerializer(serializers.ModelSerializer):
-    profile = UserProfileSerializer(source='userprofile')
+    profile = UserProfileSerializer(source='userprofile', read_only=True)
 
     class Meta:
         model = User
         fields = ['id', 'username', 'email', 'profile']
+
 class OptionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Option

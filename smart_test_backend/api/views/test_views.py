@@ -2,6 +2,10 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from api.models import Question, Subject
+from api.models import Result
+from django.contrib.auth.models import User
+
+
 from api.serializers import QuestionSerializer, SubjectSerializer, AddQuestionSerializer
 import random
 from rest_framework.generics import RetrieveUpdateAPIView
@@ -76,13 +80,23 @@ class SubmitAnswerView(APIView):
         if not progress:
             return Response({"error": "Start test first."}, status=400)
 
-        question = Question.objects.get(id=question_id)
-        selected_correct = question.options.get(id=selected_option_id).is_correct
+        # ✅ Safe question fetch
+        try:
+            question = Question.objects.get(id=question_id)
+        except Question.DoesNotExist:
+            return Response({"error": "Question not found"}, status=404)
 
+        # ✅ Safe option fetch
+        try:
+            selected_option = question.options.get(id=selected_option_id)
+        except Option.DoesNotExist:
+            return Response({"error": "Selected option not found"}, status=404)
+
+        selected_correct = selected_option.is_correct
         level = progress["current_level"]
         progress["history"].append((level, selected_correct))
 
-        # Track counts
+        # Count tracking
         if level == "easy":
             progress["easy_count"] += 1
             if not selected_correct:
@@ -92,54 +106,100 @@ class SubmitAnswerView(APIView):
         elif level == "hard":
             progress["hard_count"] += 1
 
-        # Check for PASS
-        if progress["hard_count"] == 4 and selected_correct and level == "hard":
-            progress["status"] = "PASS"
-            return Response({"finished": True, "status": "PASS"})
+        # ✅ Update question stats
+        if selected_correct:
+            question.correct_count += 1
+        else:
+            question.wrong_count += 1
+        question.save()
 
-        # Check for FAIL
-        if level == "easy" and not selected_correct and progress["easy_wrong"] >= 2:
-            progress["status"] = "FAIL"
-            return Response({"finished": True, "status": "FAIL"})
+        # ✅ Save result
+        try:
+            user = User.objects.get(id=user_id)
+            Result.objects.create(user=user, question=question, is_correct=selected_correct)
+        except User.DoesNotExist:
+            return Response({"error": "User not found"}, status=404)
 
-        # Decide next level
+        # ✅ Determine next level
         next_level = determine_next_level(progress, selected_correct)
         progress["current_level"] = next_level
 
-        return Response({"correct": selected_correct, "next_level": next_level})
+        if next_level == "PASS":
+            progress["status"] = "PASS"
+            return Response({"finished": True, "status": "PASS"})
+        elif next_level == "FAIL":
+            progress["status"] = "FAIL"
+            return Response({"finished": True, "status": "FAIL"})
+
+        return Response({
+            "correct": selected_correct,
+            "next_level": next_level
+        })
 
 class GetResultView(APIView):
     def get(self, request):
-        user_id = request.query_params.get("user_id", "anonymous")
-        progress = user_progress.get(user_id, {})
+        user_id = request.query_params.get("user_id")
 
-        correct = sum(1 for _, c in progress.get("history", []) if c)
-        total = len(progress.get("history", []))
+        if not user_id:
+            return Response({"error": "User ID is required"}, status=400)
 
-        return Response({
-            "total_questions": total,
-            "correct_answers": correct,
-            "wrong_answers": total - correct,
-            "percentage": int((correct / total) * 100) if total else 0,
-            "passed": progress.get("status") == "PASS"
-        })
+        try:
+            user = User.objects.get(id=user_id)
+            results = Result.objects.filter(user_id=user_id)
+            total = results.count()
+            correct = results.filter(is_correct=True).count()
+
+            return Response({
+                "username": user.username,  # ✅ Add this
+                "total_questions": total,
+                "correct_answers": correct,
+                "wrong_answers": total - correct,
+                "percentage": int((correct / total) * 100) if total else 0,
+                "passed": correct >= (total * 0.6),
+            })
+        except User.DoesNotExist:
+            return Response({"error": "User not found"}, status=404)
+        except Exception as e:
+            return Response({"error": str(e)}, status=500)
 
 # Final decision logic
-def determine_next_level(progress, correct):
-    level = progress["current_level"]
-    easy_wrong = progress["easy_wrong"]
+def determine_next_level(progress, last_correct):
+    history = progress["history"]
     hard = progress["hard_count"]
+    medium = progress["medium_count"]
+    easy = progress["easy_count"]
+    easy_wrong = progress["easy_wrong"]
 
-    if level == "medium":
-        return "medium" if correct else "easy"
-    if level == "easy":
-        if correct:
-            return "medium"
-        return "FAIL" if easy_wrong >= 2 else "easy"
-    if level == "hard":
-        return "hard" if correct else "medium"
+    current = progress["current_level"]
 
-    return "medium"  # default
+    if current == "medium":
+        if medium == 1:
+            return "medium" if last_correct else "easy"
+        elif medium == 2:
+            return "hard" if last_correct else "easy"
+        elif medium == 3:
+            return "hard" if last_correct else "easy"
+        elif medium == 4:
+            return "hard" if last_correct else "medium"
+
+    elif current == "easy":
+        if easy == 1:
+            return "medium" if last_correct else "easy"
+        elif easy == 2:
+            return "medium" if last_correct else "FAIL"  # 2 wrong → fail
+
+    elif current == "hard":
+        if hard == 1:
+            return "hard" if last_correct else "medium"
+        elif hard == 2:
+            return "hard" if last_correct else "medium"
+        elif hard == 3:
+            return "hard" if last_correct else "medium"
+        elif hard == 4:
+            return "PASS" if last_correct else "medium"
+
+    return "medium"
+
 class EditQuestionView(RetrieveUpdateAPIView):
     queryset = Question.objects.all()
     serializer_class = AddQuestionSerializer

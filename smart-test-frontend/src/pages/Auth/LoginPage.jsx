@@ -10,23 +10,32 @@ const Login = () => {
   const handleChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      const response = await axios.post("http://localhost:8000/api/login/", {
-        username: formData.username,
-        password: formData.password,
-      });
+ const handleSubmit = async (e) => {
+  e.preventDefault();
+  try {
+    const response = await axios.post("http://localhost:8000/api/login/", {
+      username: formData.username,
+      password: formData.password,
+    });
 
-      localStorage.setItem("token", response.data.access);
-      localStorage.setItem("user_id", response.data.user_id); // store user id if you return it from backend
+    const { access, user_id, username } = response.data;
 
+    localStorage.setItem("token", access);
+    localStorage.setItem("user_id", user_id);
+    localStorage.setItem("username", username); // ✅ Save username
+
+    // ✅ Redirect based on username
+    if (username === "VdartAcademy") {
+      navigate("/admin-dashboard");
+    } else {
       navigate("/");
-    } catch (error) {
-      console.error("Login error:", error.response?.data || error.message);
-      alert("Invalid credentials.");
     }
-  };
+
+  } catch (error) {
+    console.error("Login error:", error.response?.data || error.message);
+    alert("Invalid credentials.");
+  }
+};
 
   return (
     <div className="login-page">

@@ -15,6 +15,7 @@ import SubjectsPage from './pages/Subject/SubjectsPage';
 
 import PrivateRoute from "./components/PrivateRoute";
 import './index.css';
+import AdminDashboard from './pages/Admin/AdminDashboard';
 
 export default function App() {
   return (
@@ -35,6 +36,7 @@ export default function App() {
         {/* Optional Admin Pages (can protect later if needed) */}
         <Route path="/admin/add-question" element={<AddQuestionPage />} />
         <Route path="/admin/edit-question/:id" element={<EditQuestionPage />} />
+        <Route path="/admin-dashboard" element={<AdminDashboard />} />
       </Routes>
     </Router>
   );

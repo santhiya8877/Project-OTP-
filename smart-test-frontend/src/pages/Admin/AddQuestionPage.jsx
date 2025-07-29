@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { FaPlus, FaQuestionCircle } from 'react-icons/fa';
+import '../../styles/AddQuestionPage.css';
 
 const AddQuestionPage = () => {
   const [questionText, setQuestionText] = useState("");
@@ -60,62 +61,54 @@ const AddQuestionPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-tr from-blue-50 via-blue-100 to-blue-50 p-6">
-      <div className="max-w-2xl mx-auto bg-white shadow-xl rounded-2xl p-8">
-        <div className="flex items-center mb-6 text-blue-700">
-          <FaQuestionCircle className="text-3xl mr-3" />
-          <h2 className="text-2xl font-bold">Add New Question</h2>
+    <div className="add-question-page">
+      <div className="add-question-container">
+        <div className="header">
+          <FaQuestionCircle className="icon" />
+          <h2>Add New Question</h2>
         </div>
 
-        <div className="space-y-4 text-sm text-gray-700">
-          <div>
-            <label className="block mb-1 font-medium">Question Text</label>
+        <div className="form">
+          <div className="form-group">
+            <label>Question Text</label>
             <textarea
               value={questionText}
               onChange={e => setQuestionText(e.target.value)}
               placeholder="Enter the question here..."
-              className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400 focus:outline-none resize-none"
               rows={3}
             />
           </div>
 
           {options.map((opt, index) => (
-            <div key={index} className="grid grid-cols-12 gap-3 items-center">
-              <div className="col-span-1">
-                <input
-                  type="radio"
-                  name="correct"
-                  value="true"
-                  checked={opt.is_correct}
-                  onChange={() => {
-                    const updated = options.map((o, i) => ({
-                      ...o,
-                      is_correct: i === index
-                    }));
-                    setOptions(updated);
-                  }}
-                  className="accent-blue-600"
-                />
-              </div>
-              <div className="col-span-11">
-                <input
-                  type="text"
-                  placeholder={`Option ${index + 1}`}
-                  value={opt.text}
-                  onChange={e => handleOptionChange(index, "text", e.target.value)}
-                  className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400 focus:outline-none"
-                />
-              </div>
+            <div key={index} className="option-group">
+              <input
+                type="radio"
+                name="correct"
+                value="true"
+                checked={opt.is_correct}
+                onChange={() => {
+                  const updated = options.map((o, i) => ({
+                    ...o,
+                    is_correct: i === index
+                  }));
+                  setOptions(updated);
+                }}
+              />
+              <input
+                type="text"
+                placeholder={`Option ${index + 1}`}
+                value={opt.text}
+                onChange={e => handleOptionChange(index, "text", e.target.value)}
+              />
             </div>
           ))}
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block mb-1 font-medium">Subject</label>
+          <div className="form-row">
+            <div className="form-group">
+              <label>Subject</label>
               <select
                 value={subjectId}
                 onChange={e => setSubjectId(e.target.value)}
-                className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400 focus:outline-none"
               >
                 {subjects.map(sub => (
                   <option key={sub.id} value={sub.id}>{sub.name}</option>
@@ -123,12 +116,11 @@ const AddQuestionPage = () => {
               </select>
             </div>
 
-            <div>
-              <label className="block mb-1 font-medium">Difficulty</label>
+            <div className="form-group">
+              <label>Difficulty</label>
               <select
                 value={difficulty}
                 onChange={e => setDifficulty(e.target.value)}
-                className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400 focus:outline-none"
               >
                 <option value="easy">Easy</option>
                 <option value="medium">Medium</option>
@@ -137,33 +129,28 @@ const AddQuestionPage = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block mb-1 font-medium">Correct Count</label>
+          <div className="form-row">
+            <div className="form-group">
+              <label>Correct Count</label>
               <input
                 type="number"
                 value={correctCount}
                 onChange={e => setCorrectCount(e.target.value)}
-                className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400 focus:outline-none"
               />
             </div>
-            <div>
-              <label className="block mb-1 font-medium">Wrong Count</label>
+            <div className="form-group">
+              <label>Wrong Count</label>
               <input
                 type="number"
                 value={wrongCount}
                 onChange={e => setWrongCount(e.target.value)}
-                className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-400 focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="text-center mt-6">
-            <button
-              onClick={handleSubmit}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-full transition duration-200 shadow-md flex items-center justify-center gap-2"
-            >
-              <FaPlus className="text-white" />
+          <div className="submit-container">
+            <button onClick={handleSubmit}>
+              <FaPlus className="btn-icon" />
               Add Question
             </button>
           </div>

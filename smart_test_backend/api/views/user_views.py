@@ -2,6 +2,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 from .auth_views import Response
 from ..serializers import UserProfileSerializer, UserSerializer
+from django.contrib.auth.models import User
+
 
 class EditProfileView(APIView):
     permission_classes = [IsAuthenticated]
@@ -33,3 +35,10 @@ class ViewProfileView(APIView):
             "image": profile.image.url if profile.image else None
         }
         return Response(response_data)
+class AllUsersView(APIView):
+    permission_classes = [IsAuthenticated]  # ✅ Protected view
+
+    def get(self, request):
+        users = User.objects.all()
+        serializer = UserSerializer(users, many=True)
+        return Response(serializer.data)
