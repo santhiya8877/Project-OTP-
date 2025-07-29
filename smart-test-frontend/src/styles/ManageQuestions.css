@@ -1,0 +1,140 @@
+.mq-container {
+  padding: 20px;
+  background-color: #f9fafd;
+  min-height: 100vh;
+  animation: fadeIn 0.4s ease-in;
+}
+
+.mq-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.mq-controls {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.mq-search {
+  display: flex;
+  align-items: center;
+  background: white;
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  transition: box-shadow 0.3s ease;
+}
+
+.mq-search:focus-within {
+  box-shadow: 0 0 0 2px #3399ff50;
+}
+
+.mq-search input {
+  border: none;
+  outline: none;
+  margin-left: 8px;
+  font-size: 14px;
+  width: 180px;
+}
+
+.mq-search-icon {
+  color: #555;
+}
+
+.mq-subject-select {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+.mq-add-btn {
+  background-color: #3c89ff;
+  color: white;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.mq-add-btn:hover {
+  background-color: #1f6fe3;
+}
+
+.mq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mq-card {
+  background-color: #eaf3ff;
+  border-left: 6px solid #3c89ff;
+  padding: 16px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  transition: box-shadow 0.3s ease;
+}
+
+.mq-card:hover {
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.mq-subject {
+  font-weight: bold;
+  color: #3c89ff;
+  margin-bottom: 6px;
+}
+
+.mq-text {
+  font-size: 16px;
+  margin-bottom: 6px;
+  color: #333;
+}
+
+.mq-stats {
+  font-size: 14px;
+  color: #666;
+  display: flex;
+  gap: 12px;
+}
+
+.mq-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mq-icon {
+  font-size: 18px;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.mq-icon.edit:hover {
+  color: #ffa500;
+}
+
+.mq-icon.delete:hover {
+  color: #ff4d4f;
+}
+
+.no-results {
+  text-align: center;
+  color: #999;
+  margin-top: 40px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}

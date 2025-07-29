@@ -44,13 +44,28 @@ class OptionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Option
         fields = ['id', 'text', 'is_correct']
+class SubjectSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Subject
+        fields = ['id', 'name']
 
+# serializers.py
 class QuestionSerializer(serializers.ModelSerializer):
+    subject = SubjectSerializer(read_only=True)  # ✅ show full subject object (e.g. name)
     options = OptionSerializer(many=True, read_only=True)
 
     class Meta:
         model = Question
-        fields = ['id', 'question_text', 'difficulty', 'options']
+        fields = [
+            'id',
+            'question_text',
+            'difficulty',
+            'correct_count',
+            'wrong_count',
+            'subject',     # ✅ subject name
+            'options'      # ✅ options
+        ]
+
 
 class AddOptionSerializer(serializers.ModelSerializer):
     class Meta:
@@ -72,7 +87,4 @@ class AddQuestionSerializer(serializers.ModelSerializer):
             Option.objects.create(question=question, **opt)
         return question
 
-class SubjectSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Subject
-        fields = ['id', 'name']
+

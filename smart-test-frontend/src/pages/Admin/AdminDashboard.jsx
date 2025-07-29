@@ -1,6 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { FaUsers, FaQuestionCircle, FaChartLine, FaUserShield, FaSignOutAlt, FaUser } from "react-icons/fa";
-import ManageUsers from "./ManageUsers"; // ✅ Import the new component
+import {
+  FaUsers,
+  FaQuestionCircle,
+  FaChartLine,
+  FaUserShield,
+  FaSignOutAlt,
+  FaUser,
+} from "react-icons/fa";
+import ManageUsers from "./ManageUsers";
+import ManageQuestions from "./ManageQuestions"; // ✅ Imported here
 import "../../styles/AdminDashboard.css";
 
 const AdminDashboard = () => {
@@ -19,7 +27,7 @@ const AdminDashboard = () => {
   };
 
   useEffect(() => {
-    // TODO: Connect with real admin dashboard stats API
+    // You can fetch admin dashboard stats here
   }, []);
 
   return (
@@ -37,12 +45,13 @@ const AdminDashboard = () => {
             <FaUsers /> <span>Manage Users</span>
           </li>
           <li onClick={() => setSelectedSection("dashboard")}>
-            <FaChartLine /> <span>  Dashboard</span>
+            <FaChartLine /> <span>Dashboard</span>
           </li>
-          <li>
-            <FaQuestionCircle /> <span>Manage Questions</span>
-          </li>
-          <li>
+          <li onClick={() => setSelectedSection("manage-questions")}>
+  <FaQuestionCircle /> <span>Manage Questions</span>
+</li>
+
+          <li onClick={() => setSelectedSection("update-status")}>
             <FaUserShield /> <span>Update Status</span>
           </li>
           <li>
@@ -53,7 +62,7 @@ const AdminDashboard = () => {
         </ul>
       </aside>
 
-      {/* Main Dashboard Body */}
+      {/* Main Body */}
       <main className="dashboard-main">
         {selectedSection === "dashboard" && (
           <>
@@ -76,11 +85,11 @@ const AdminDashboard = () => {
                 <p>Pending Updates</p>
               </div>
             </div>
-            {/* Additional sections can go here */}
           </>
         )}
 
         {selectedSection === "manage-users" && <ManageUsers />}
+        {selectedSection === "manage-questions" && <ManageQuestions />}
       </main>
     </div>
   );
