@@ -9,11 +9,11 @@ const Login = () => {
 
   const handleChange = (e) =>
     setFormData({ ...formData, [e.target.name]: e.target.value });
-
- const handleSubmit = async (e) => {
+const handleSubmit = async (e) => {
   e.preventDefault();
   try {
-    const response = await axios.post("http://localhost:8000/api/login/", {
+    const response = await axios.post("http://127.0.0.1:8000/api/login/", {
+
       username: formData.username,
       password: formData.password,
     });
@@ -21,6 +21,7 @@ const Login = () => {
     const { access, user_id, username } = response.data;
 
     localStorage.setItem("token", access);
+    localStorage.setItem("refresh", response.data.refresh);
     localStorage.setItem("user_id", user_id);
     localStorage.setItem("username", username); // ✅ Save username
 
@@ -36,6 +37,7 @@ const Login = () => {
     alert("Invalid credentials.");
   }
 };
+
 
   return (
     <div className="login-page">

@@ -22,6 +22,7 @@ class RegisterSerializer(serializers.ModelSerializer):
 
 
 
+
 class UserProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = UserProfile
@@ -45,9 +46,14 @@ class OptionSerializer(serializers.ModelSerializer):
         model = Option
         fields = ['id', 'text', 'is_correct']
 class SubjectSerializer(serializers.ModelSerializer):
+    total_questions = serializers.SerializerMethodField()
+
     class Meta:
         model = Subject
-        fields = ['id', 'name']
+        fields = ['id', 'name', 'total_questions']
+
+    def get_total_questions(self, obj):
+        return obj.question_set.count()
 
 # serializers.py
 class QuestionSerializer(serializers.ModelSerializer):
@@ -79,12 +85,28 @@ class AddQuestionSerializer(serializers.ModelSerializer):
         model = Question
         fields = ['subject', 'question_text', 'difficulty', 'correct_count', 'wrong_count', 'options']
 
-
     def create(self, validated_data):
         options_data = validated_data.pop('options')
         question = Question.objects.create(**validated_data)
         for opt in options_data:
             Option.objects.create(question=question, **opt)
         return question
+
+    def update(self, instance, validated_data):
+        options_data = validated_data.pop('options', None)
+
+        # Update question fields
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+        instance.save()
+
+        if options_data is not None:
+            # Delete existing options
+            instance.options.all().delete()
+            # Recreate options
+            for opt in options_data:
+                Option.objects.create(question=instance, **opt)
+
+        return instance
 
 

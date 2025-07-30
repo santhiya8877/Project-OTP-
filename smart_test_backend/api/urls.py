@@ -3,6 +3,7 @@ from api.views import auth_views, user_views
 from api.views.user_views import AllUsersView
 from api.views import admin_views
 
+
 from api.views.test_views import (
     AddQuestionView,
     StartTestView,
@@ -11,6 +12,7 @@ from api.views.test_views import (
     GetResultView,
     SubjectListView,
     EditQuestionView,
+     GetAnalyticsView,
 )
 
 urlpatterns = [
@@ -25,10 +27,20 @@ urlpatterns = [
     path('submit-answer/', SubmitAnswerView.as_view(), name='submit-answer'),
     path('result/', GetResultView.as_view(), name='result'),
     path('subjects/', SubjectListView.as_view(), name='subject-list'),
-    path('question/<int:id>/', EditQuestionView.as_view(), name='edit-question'),
+    path('admin/questions/<int:id>/', EditQuestionView.as_view(), name='edit-question'),
+
    path('all-users/', user_views.AllUsersView.as_view(), name='all-users'),
     path('admin/questions/', admin_views.ManageQuestionsView.as_view(), name='manage-questions'),
-    path('admin/questions/<int:qid>/', admin_views.QuestionDetailView.as_view(), name='question-detail'),
+   path('admin/questions-detail/<int:qid>/', admin_views.QuestionDetailView.as_view(), name='question-detail'),
+
     path('admin/questions/flagged/', admin_views.FlaggedQuestionsView.as_view(), name='question-flagged'),
-    path('admin/subjects/', admin_views.SubjectListAdminView.as_view(), name='admin-subjects'),
+    path('admin/subjects/', admin_views.SubjectListAdminView.as_view(), name='subject-stats'),
+    path('admin/stats/', admin_views.AdminStatsView.as_view(), name='admin-stats'),
+    path('admin/user-distribution/', admin_views.UserDistributionView.as_view(), name='admin-user-distribution'),
+path('admin/top-subjects/', admin_views.TopSubjectsView.as_view(), name='admin-top-subjects'),
+
+path('admin/top-new-users/', admin_views.TopNewUsersView.as_view(), name='top-new-users'),
+path("admin/admin-subjects/", admin_views.SubjectListCreateView.as_view(), name="subject-crud"),
+    path("admin/subjects/<int:pk>/", admin_views.SubjectUpdateDeleteView.as_view(), name="subject-update-delete"),
+ path('get-analytics/', GetAnalyticsView.as_view(), name='get-analytics'),
 ]

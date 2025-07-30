@@ -1,103 +1,89 @@
-// src/pages/Admin/EditQuestionPage.jsx
-import React, { useEffect, useState } from 'react';
-import axios from 'axios';
-import { useParams, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import api from "../../services/api";
+import "../../styles/EditQuestion.css";
 
-const EditQuestionPage = () => {
+const EditQuestion = () => {
   const { id } = useParams();
-  const navigate = useNavigate();
-  const [questionText, setQuestionText] = useState('');
-  const [options, setOptions] = useState(["", "", "", ""]);
-  const [correctIndex, setCorrectIndex] = useState(null);
-  const [difficulty, setDifficulty] = useState("easy");
-  const [subject, setSubject] = useState(1);
+  const [question, setQuestion] = useState(null);
+  const [subjects, setSubjects] = useState([]);
 
   useEffect(() => {
-    axios.get(`http://localhost:8000/api/question/${id}/`)
-      .then(res => {
-        const data = res.data;
-        setQuestionText(data.question_text);
-        setDifficulty(data.difficulty);
-        setSubject(data.subject);
-        setOptions(data.options.map(opt => opt.text));
-        setCorrectIndex(data.options.findIndex(opt => opt.is_correct));
-      })
-      .catch(console.error);
+    api.get(`admin/questions/${id}/`).then((res) => {
+      setQuestion(res.data);
+    });
+    api.get("admin/subjects/").then((res) => setSubjects(res.data));
   }, [id]);
 
-  const handleOptionChange = (index, value) => {
-    const newOptions = [...options];
-    newOptions[index] = value;
-    setOptions(newOptions);
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setQuestion((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = () => {
-    const updatedData = {
-      question_text: questionText,
-      subject,
-      difficulty,
-      options: options.map((text, i) => ({
-        text,
-        is_correct: i === correctIndex
-      }))
-    };
-    axios.put(`http://localhost:8000/api/question/${id}/`, updatedData)
-      .then(() => {
-        alert("Question updated!");
-        navigate("/admin/questions"); // Or wherever you want
-      })
-      .catch(err => {
-        console.error(err);
-        alert("Update failed");
-      });
+  const handleOptionChange = (index, field, value) => {
+    const updatedOptions = [...question.options];
+    updatedOptions[index][field] = field === "is_correct" ? value === "true" : value;
+    setQuestion((prev) => ({ ...prev, options: updatedOptions }));
   };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    api.put(`admin/questions/${id}/`, question).then(() =>
+      alert("Question updated successfully")
+    );
+  };
+
+  if (!question) return <p>Loading...</p>;
 
   return (
-    <div className="max-w-xl mx-auto p-6 bg-white shadow-xl rounded-xl mt-10">
-      <h2 className="text-2xl font-bold mb-4 text-blue-700">Edit Question</h2>
+    <div className="edit-question-container">
+      <form onSubmit={handleSubmit} className="edit-question-form">
+        <h2>Edit Question</h2>
 
-      <input
-        value={questionText}
-        onChange={e => setQuestionText(e.target.value)}
-        placeholder="Question Text"
-        className="w-full mb-3 p-2 border border-gray-300 rounded"
-      />
+        <select name="subject" value={question.subject} onChange={handleChange}>
+          {subjects.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name}
+            </option>
+          ))}
+        </select>
 
-      {options.map((opt, index) => (
-        <div key={index} className="mb-2 flex items-center gap-2">
-          <input
-            type="radio"
-            name="correct"
-            checked={correctIndex === index}
-            onChange={() => setCorrectIndex(index)}
-          />
-          <input
-            value={opt}
-            onChange={e => handleOptionChange(index, e.target.value)}
-            placeholder={`Option ${index + 1}`}
-            className="flex-1 p-2 border border-gray-300 rounded"
-          />
-        </div>
-      ))}
+        <select name="difficulty" value={question.difficulty} onChange={handleChange}>
+          <option value="easy">Easy</option>
+          <option value="medium">Medium</option>
+          <option value="hard">Hard</option>
+        </select>
 
-      <select
-        value={difficulty}
-        onChange={e => setDifficulty(e.target.value)}
-        className="w-full p-2 border rounded mb-3"
-      >
-        <option value="easy">Easy</option>
-        <option value="medium">Medium</option>
-        <option value="hard">Hard</option>
-      </select>
+        <textarea
+          name="question_text"
+          value={question.question_text}
+          onChange={handleChange}
+          placeholder="Enter question"
+        />
 
-      <button
-        onClick={handleSubmit}
-        className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700"
-      >
-        Update Question
-      </button>
+        <h4>Options:</h4>
+        {question.options.map((opt, idx) => (
+          <div key={idx} className="option-group">
+            <input
+              type="text"
+              value={opt.text}
+              onChange={(e) => handleOptionChange(idx, "text", e.target.value)}
+              placeholder={`Option ${idx + 1}`}
+            />
+            <select
+              value={opt.is_correct ? "true" : "false"}
+              onChange={(e) => handleOptionChange(idx, "is_correct", e.target.value)}
+            >
+              <option value="false">Wrong</option>
+              <option value="true">Correct</option>
+            </select>
+          </div>
+        ))}
+
+        <button type="submit">Save Changes</button>
+      </form>
     </div>
   );
 };
 
-export default EditQuestionPage;
+export default EditQuestion;
