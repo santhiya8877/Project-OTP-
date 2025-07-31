@@ -1,98 +1,118 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import { useNavigate, useParams } from 'react-router-dom';
-import '../../styles/TestPage.css'; // ✅ External CSS
+import '../../styles/TestPage.css';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 const TestPage = () => {
-  const navigate = useNavigate();
-  const { subjectId } = useParams();
   const [question, setQuestion] = useState(null);
-  const [selectedOptionId, setSelectedOptionId] = useState(null);
-  const userId = localStorage.getItem("user_id");
-  const [loading, setLoading] = useState(true);
+  const [selectedOption, setSelectedOption] = useState(null);
+  const [currentProgress, setCurrentProgress] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const questionLimit = 8;
+
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const userId = localStorage.getItem('user_id') || '1';
+  const subjectId = location?.state?.subjectId || 1;
 
   useEffect(() => {
-    if (subjectId) {
-      axios
-        .post("http://localhost:8000/api/start-test/", {
-          subject_id: subjectId,
-          user_id: userId,
-        })
-        .then(() => fetchQuestion())
-        .catch(console.error);
-    }
-  }, [subjectId]);
+    startTest();
+  }, []);
 
-  const fetchQuestion = () => {
-    setLoading(true);
-    axios
-      .get(`http://localhost:8000/api/get-question/?user_id=${userId}`)
-      .then((res) => {
-        setQuestion(res.data);
-        setSelectedOptionId(null);
-        setLoading(false);
-      })
-      .catch((err) => {
-        if (err.response?.data?.finished) {
-          navigate("/result");
-        } else {
-          console.error(err);
-        }
+  const startTest = async () => {
+    try {
+      setLoading(true);
+      await axios.post('http://localhost:8000/api/start-test/', {
+        user_id: userId,
+        subject_id: subjectId,
       });
+      fetchNextQuestion();
+    } catch (err) {
+      console.error("Start test failed", err);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const submitAnswer = () => {
-    if (!selectedOptionId) return;
-    axios
-      .post("http://localhost:8000/api/submit-answer/", {
+  const fetchNextQuestion = async () => {
+    try {
+      setLoading(true);
+      const res = await axios.get(
+        `http://localhost:8000/api/get-question/?user_id=${userId}`
+      );
+      setQuestion(res.data);
+      setSelectedOption(null);
+    } catch (err) {
+      if (err.response?.data?.finished) {
+        navigate('/result');
+      } else {
+        console.error("Fetch question error", err);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubmitAnswer = async () => {
+    if (!selectedOption || !question) {
+      alert("Please select an option.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const res = await axios.post('http://localhost:8000/api/submit-answer/', {
         user_id: userId,
         question_id: question.id,
-        selected_option_id: selectedOptionId,
-      })
-      .then((res) => {
-        if (res.data.finished) navigate("/result");
-        else fetchQuestion();
-      })
-      .catch(console.error);
+        selected_option_id: selectedOption,
+      });
+
+      if (res.data.finished) {
+        navigate('/result');
+      } else {
+        setCurrentProgress((prev) => prev + 1);
+        fetchNextQuestion();
+      }
+    } catch (err) {
+      console.error("Submit answer failed", err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (loading || !question) {
-    return (
-      <div className="test-loading">
-        Loading question...
-      </div>
-    );
+    return <div className="loading-container">Loading Question...</div>;
   }
 
   return (
-    <div className="test-wrapper">
-      <div className="test-container">
-        <div className="test-header">
-          <h1>Smart Test</h1>
-          <p>Answer the question below</p>
+    <div className="test-container">
+      <div className="question-card">
+        <div className="question-header">
+          {/* <h2>Question {currentProgress + 1} of {questionLimit}</h2> */}
+          {/* <h3>Difficulty: {question.difficulty}</h3> */}
         </div>
 
-        <div className="test-content">
-          <h2>{question.question_text}</h2>
-          <div className="test-options">
+        <div className="question-body">
+          <p className="question-text">{question.question_text}</p>
+          <div className="options-list">
             {question.options.map((opt) => (
-              <label
-                key={opt.id}
-                className={`test-option ${selectedOptionId === opt.id ? "selected" : ""}`}
-              >
+              <label key={opt.id} className="option-item">
                 <input
                   type="radio"
                   name="option"
                   value={opt.id}
-                  checked={selectedOptionId === opt.id}
-                  onChange={() => setSelectedOptionId(opt.id)}
+                  checked={selectedOption === opt.id}
+                  onChange={() => setSelectedOption(opt.id)}
                 />
-                <span>{opt.text}</span>
+                {opt.text}
               </label>
             ))}
           </div>
+        </div>
 
-          <button onClick={submitAnswer} className="test-submit">
+        <div className="question-footer">
+          <button className="submit-btn" onClick={handleSubmitAnswer}>
             Submit Answer
           </button>
         </div>

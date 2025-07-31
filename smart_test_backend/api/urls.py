@@ -34,13 +34,13 @@ urlpatterns = [
    path('admin/questions-detail/<int:qid>/', admin_views.QuestionDetailView.as_view(), name='question-detail'),
 
     path('admin/questions/flagged/', admin_views.FlaggedQuestionsView.as_view(), name='question-flagged'),
-    path('admin/subjects/', admin_views.SubjectListAdminView.as_view(), name='subject-stats'),
+    
     path('admin/stats/', admin_views.AdminStatsView.as_view(), name='admin-stats'),
     path('admin/user-distribution/', admin_views.UserDistributionView.as_view(), name='admin-user-distribution'),
 path('admin/top-subjects/', admin_views.TopSubjectsView.as_view(), name='admin-top-subjects'),
 
 path('admin/top-new-users/', admin_views.TopNewUsersView.as_view(), name='top-new-users'),
-path("admin/admin-subjects/", admin_views.SubjectListCreateView.as_view(), name="subject-crud"),
+path("admin/subjects/", admin_views.SubjectListCreateView.as_view(), name="subject-crud"),
     path("admin/subjects/<int:pk>/", admin_views.SubjectUpdateDeleteView.as_view(), name="subject-update-delete"),
  path('get-analytics/', GetAnalyticsView.as_view(), name='get-analytics'),
 ]

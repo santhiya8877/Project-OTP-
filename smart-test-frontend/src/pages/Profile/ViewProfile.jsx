@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import '../../styles/ViewProfile.css';
-import api from "../../services/api";
 import {
   FaBirthdayCake,
   FaMapMarkerAlt,
@@ -8,9 +7,11 @@ import {
   FaPlane,
 } from 'react-icons/fa';
 import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
 
 export default function ViewProfile() {
   const [data, setData] = useState(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     axios
@@ -40,7 +41,9 @@ export default function ViewProfile() {
               className="profile-pic"
             />
           </div>
-          <h2 className="name">{data.first_name || ""} {data.last_name || ""}</h2>
+          <h2 className="name">
+            {data.first_name || ""} {data.last_name || ""}
+          </h2>
 
           <p className="role">{data.username}</p>
           <p className="quote">
@@ -62,7 +65,7 @@ export default function ViewProfile() {
             </div>
             <div className="info-item">
               <FaPlane className="info-icon" />
-             <span><strong>Mobile:</strong> {data.mobile || "Not set"}</span>
+              <span><strong>Mobile:</strong> {data.mobile || "Not set"}</span>
             </div>
           </div>
 
@@ -73,19 +76,18 @@ export default function ViewProfile() {
           </div>
         </div>
 
-        <div className="right-section">
-          <div className="box bio">
-            <h3>Bio</h3>
-            <p>
-              This profile represents a dedicated learner working through Smart Test
-              to improve skills and stay sharp in competitive exams.
-            </p>
-          </div>
+        {/* Right side image and button */}
+        <div className="right-section center-column">
+          <img
+            src="/assets/view.jpg" // ✅ Make sure this path matches your public folder
+            alt="Checklist"
+            className="view-side-image"
+          />
+          <button className="back-home-btn" onClick={() => navigate("/")}>
+            ⬅ Back to Home
+          </button>
         </div>
       </div>
     </div>
   );
 }
-
-
-  

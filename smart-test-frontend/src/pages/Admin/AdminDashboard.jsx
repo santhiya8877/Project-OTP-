@@ -10,8 +10,9 @@ import {
   FaUserShield,
   FaSignOutAlt,
   FaUser,
+  FaBookOpen,
 } from "react-icons/fa";
-import { FaBookOpen } from "react-icons/fa";
+
 import { Pie, Bar } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -22,8 +23,10 @@ import {
   LinearScale,
   BarElement,
 } from "chart.js";
+
 import ManageUsers from "./ManageUsers";
 import ManageQuestions from "./ManageQuestions";
+import ViewAnalyticsPage from "./ViewAnalyticsPage";
 import "../../styles/AdminDashboard.css";
 import api from "../../services/api";
 
@@ -32,7 +35,6 @@ ChartJS.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, BarEle
 const AdminDashboard = () => {
   const [selectedSection, setSelectedSection] = useState("dashboard");
   const navigate = useNavigate();
-
 
   const [stats, setStats] = useState({
     totalUsers: 0,
@@ -46,7 +48,6 @@ const AdminDashboard = () => {
   const [topUsers, setTopUsers] = useState([]);
   const [newUsers, setNewUsers] = useState([]);
 
-
   const handleLogout = () => {
     localStorage.clear();
     window.location.href = "/login";
@@ -57,9 +58,8 @@ const AdminDashboard = () => {
     api.get("admin/user-distribution/").then((res) => setUserDist(res.data));
     api.get("admin/top-subjects/").then((res) => setTopSubjects(res.data));
     api.get("admin/top-new-users/")
-  .then((res) => setNewUsers(res.data))
-  .catch((err) => console.error("Top new users fetch failed", err));
-
+      .then((res) => setNewUsers(res.data))
+      .catch((err) => console.error("Top new users fetch failed", err));
   }, []);
 
   const pieData = {
@@ -100,14 +100,13 @@ const AdminDashboard = () => {
           <li onClick={() => setSelectedSection("dashboard")}>
             <FaChartBar /> <span>Dashboard</span>
           </li>
-           <li onClick={() => setSelectedSection("manage-subjects")}>
-  <FaBookOpen /> <span>Manage Subjects</span>
-</li>
+          <li onClick={() => setSelectedSection("manage-subjects")}>
+            <FaBookOpen /> <span>Manage Subjects</span>
+          </li>
           <li onClick={() => setSelectedSection("manage-questions")}>
             <FaQuestionCircle /> <span>Manage Questions</span>
           </li>
-         
-           <li onClick={() => navigate("/admin/view-analytics")}>
+          <li onClick={() => setSelectedSection("analytics")}>
             <FaUserShield /> <span>Update Status</span>
           </li>
           <li>
@@ -158,52 +157,82 @@ const AdminDashboard = () => {
             <div className="dashboard-charts">
               <div className="chart-box small-chart">
                 <h3>User Activity</h3>
-                <Pie data={pieData} />
+                <div style={{ width: "260px", height: "260px", margin: "0 auto" }}>
+                  <Pie
+                    data={pieData}
+                    options={{
+                      maintainAspectRatio: false,
+                      plugins: {
+                        legend: { position: "bottom" },
+                      },
+                    }}
+                  />
+                </div>
               </div>
+
               <div className="chart-box small-chart">
                 <h3>Top Subjects</h3>
-                <Bar data={barData} />
+                <div style={{ width: "100%", height: "280px" }}>
+                  <Bar
+                    data={barData}
+                    options={{
+                      maintainAspectRatio: false,
+                      responsive: true,
+                      scales: {
+                        y: {
+                          beginAtZero: true,
+                        },
+                      },
+                      plugins: {
+                        legend: { display: false },
+                      },
+                    }}
+                  />
+                </div>
               </div>
             </div>
 
             <div className="dashboard-table">
-  <h3>Top New Users</h3>
-  {newUsers.length === 0 ? (
-    <p>No new users found.</p>
-  ) : (
-    <table className="user-table">
-      <thead>
-        <tr>
-          <th>Username</th>
-          <th>Email</th>
-          <th>Date Joined</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        {newUsers.map((user, index) => (
-          <tr key={index}>
-            <td>{user.username}</td>
-            <td>{user.email}</td>
-            <td>{user.date_joined}</td>
-            <td>
-              <span className={`status ${user.is_active ? "active" : "inactive"}`}>
-                {user.is_active ? "Active" : "Inactive"}
-              </span>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  )}
-</div>
-
+              <h3>Top New Users</h3>
+              {newUsers.length === 0 ? (
+                <p>No new users found.</p>
+              ) : (
+                <table className="user-table">
+                  <thead>
+                    <tr>
+                      <th>Username</th>
+                      <th>Email</th>
+                      <th>Date Joined</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {newUsers.map((user, index) => (
+                      <tr key={index}>
+                        <td>{user.username}</td>
+                        <td>{user.email}</td>
+                        <td>{user.date_joined}</td>
+                        <td>
+                          <span
+                            className={`status ${
+                              user.is_active ? "active" : "inactive"
+                            }`}
+                          >
+                            {user.is_active ? "Active" : "Inactive"}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
           </>
         )}
-
-        {selectedSection === "manage-users" && <ManageUsers />}
-        {selectedSection === "manage-questions" && <ManageQuestions />}
-        {selectedSection === "manage-subjects" && <ManageSubjectsPage />}
+        {selectedSection === "analytics" && <ViewAnalyticsPage />} 
+        {selectedSection === "manage-users" && <ManageUsers />} 
+        {selectedSection === "manage-questions" && <ManageQuestions />} 
+        {selectedSection === "manage-subjects" && <ManageSubjectsPage />} 
       </main>
     </div>
   );

@@ -35,11 +35,12 @@ class UserProfileSerializer(serializers.ModelSerializer):
         fields = ['first_name', 'last_name', 'mobile', 'gender', 'dob', 'image']
 
 class UserSerializer(serializers.ModelSerializer):
-    profile = UserProfileSerializer(source='userprofile', read_only=True)
+    profile = UserProfileSerializer(read_only=True)
 
     class Meta:
         model = User
-        fields = ['id', 'username', 'email', 'profile']
+        fields = ['id', 'username', 'email', 'is_active', 'date_joined', 'last_login', 'profile']
+
 
 class OptionSerializer(serializers.ModelSerializer):
     class Meta:
@@ -110,3 +111,9 @@ class AddQuestionSerializer(serializers.ModelSerializer):
         return instance
 
 
+class UserWithProfileSerializer(serializers.ModelSerializer):
+    profile = UserProfileSerializer(source='userprofile', read_only=True)
+
+    class Meta:
+        model = User
+        fields = ['id', 'username', 'email', 'last_login', 'profile']

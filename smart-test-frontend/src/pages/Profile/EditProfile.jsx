@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import "../../styles/EditProfile.css";
 import { FaPen } from "react-icons/fa";
 import axios from "axios";
+import { useNavigate } from "react-router-dom"; // ✅ Added
 
 export default function EditProfile() {
   const [profile, setProfile] = useState({
@@ -16,6 +17,7 @@ export default function EditProfile() {
   });
 
   const [preview, setPreview] = useState(null);
+  const navigate = useNavigate(); // ✅ Added
 
   const fetchProfile = async () => {
     try {
@@ -27,16 +29,22 @@ export default function EditProfile() {
       });
 
       const user = res.data;
+
       const profileData = {
         username: user.username,
         email: user.email,
-        ...user.profile, // first_name, last_name, mobile, gender, dob, image
+        first_name: user.first_name,
+        last_name: user.last_name,
+        mobile: user.mobile,
+        gender: user.gender,
+        dob: user.dob,
+        image: user.image,
       };
 
       setProfile(profileData);
 
-      if (user.profile.image) {
-        setPreview(`http://localhost:8000${user.profile.image}`);
+      if (user.image) {
+        setPreview(`http://localhost:8000${user.image}`);
       }
     } catch (err) {
       console.error("Fetch profile error", err);
@@ -73,21 +81,16 @@ export default function EditProfile() {
         form.append("image", profile.image);
       }
 
-   await axios.put("http://localhost:8000/api/edit-profile/", form, {
-  headers: {
-    Authorization: `Bearer ${token}`,
-    "Content-Type": "multipart/form-data",
-  },
-});
+      await axios.put("http://localhost:8000/api/edit-profile/", form, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "multipart/form-data",
+        },
+      });
 
-localStorage.setItem("updated", Date.now()); // ✅ Store timestamp to trigger reload
-alert("Profile updated!");
-navigate("/home"); // ✅ Redirect to Home
-
-
-
-
+      localStorage.setItem("updated", Date.now());
       alert("Profile updated!");
+      navigate("/home");
     } catch (err) {
       console.error("Update failed", err);
     }
@@ -96,6 +99,7 @@ navigate("/home"); // ✅ Redirect to Home
   return (
     <div className="edit-profile-page">
       <div className="edit-profile-container">
+        {/* Form Section */}
         <div className="edit-form-section">
           <div className="profile-image-wrapper">
             <img
@@ -179,15 +183,22 @@ navigate("/home"); // ✅ Redirect to Home
           </form>
         </div>
 
+        {/* Right Image Section */}
         <div className="edit-image-section">
           <img
-            src="/profile-side-img.png"
+            src="/assets/edit.jpg" // ✅ Use the image you uploaded
             alt="Decor"
             className="side-image"
           />
           <p className="quote-text">
             "Your profile is your identity. Keep it fresh!"
           </p>
+          <button
+            className="back-home-btn"
+            onClick={() => navigate("/")}
+          >
+            ⬅ Back to Home
+          </button>
         </div>
       </div>
     </div>

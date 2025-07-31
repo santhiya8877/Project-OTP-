@@ -8,7 +8,7 @@ import {
 } from "react-icons/fa";
 import api from "../../services/api";
 import Swal from "sweetalert2";
-import { Chart } from "chart.js"; // ✅ Needed to instantiate charts
+import { Chart } from "chart.js";
 import {
   Chart as ChartJS,
   ArcElement,
@@ -30,7 +30,7 @@ export default function ManageSubjectsPage() {
 
   const fetchSubjects = () => {
     api
-      .get("/admin/admin-subjects/")
+      .get("/admin/subjects/")
       .then((res) => {
         console.log("✅ Subjects Data:", res.data);
         setSubjects(res.data);
@@ -48,12 +48,13 @@ export default function ManageSubjectsPage() {
   }, [search, subjects]);
 
   const handleClickSubject = (subject) => {
-    console.log("📊 Subject Data:", subject);
     Swal.fire({
       title: `${subject.name} Stats`,
-      html: `<canvas id="chart1" width="300" height="300"></canvas>
-             <br/>
-             <canvas id="chart2" width="300" height="300"></canvas>`,
+      html: `
+        <div style="display: flex; flex-direction: column; align-items: center;">
+          <canvas id="chart1" width="380" height="380" style="margin-bottom: 30px;"></canvas>
+          <canvas id="chart2" width="320" height="320"></canvas>
+        </div>`,
       didOpen: () => {
         setTimeout(() => {
           const ctx1 = document.getElementById("chart1")?.getContext("2d");
@@ -73,6 +74,14 @@ export default function ManageSubjectsPage() {
                   ],
                   backgroundColor: ["#81C784", "#FFB74D", "#E57373"],
                 }],
+              },
+              options: {
+                responsive: false,
+                plugins: {
+                  legend: {
+                    position: "bottom",
+                  },
+                },
               },
             });
           }
@@ -100,9 +109,16 @@ export default function ManageSubjectsPage() {
                   backgroundColor: ["#4CAF50", "#F44336"],
                 }],
               },
+              options: {
+                responsive: false,
+                maintainAspectRatio: true,
+                plugins: {
+                  legend: {
+                    position: "bottom",
+                  },
+                },
+              },
             });
-          } else {
-            console.error("❌ Canvas not found");
           }
         }, 100);
       },
@@ -115,7 +131,7 @@ export default function ManageSubjectsPage() {
 
     Swal.fire({
       title: "Subject-wise Question Count",
-      html: `<canvas id="statusChart" width="400" height="300"></canvas>`,
+      html: `<div style="display: flex; justify-content: center;"><canvas id="statusChart" width="420" height="340"></canvas></div>`,
       didOpen: () => {
         setTimeout(() => {
           const ctx = document.getElementById("statusChart")?.getContext("2d");
@@ -128,20 +144,21 @@ export default function ManageSubjectsPage() {
                   label: "# of Questions",
                   data,
                   backgroundColor: [
-                    "#4DB6AC",
-                    "#FFB74D",
-                    "#9575CD",
-                    "#AED581",
-                    "#F06292",
-                    "#4DD0E1",
-                    "#FFF176",
-                    "#BA68C8",
+                    "#4DB6AC", "#FFB74D", "#9575CD",
+                    "#AED581", "#F06292", "#4DD0E1",
+                    "#FFF176", "#BA68C8",
                   ],
                 }],
               },
+              options: {
+                responsive: false,
+                plugins: {
+                  legend: {
+                    position: "bottom",
+                  },
+                },
+              },
             });
-          } else {
-            console.error("❌ Status chart canvas not found");
           }
         }, 100);
       },
@@ -151,15 +168,49 @@ export default function ManageSubjectsPage() {
   const handleAddSubject = () => {
     Swal.fire({
       title: "Add Subject",
-      input: "text",
-      inputLabel: "Subject name",
+      html: `<input id="subject-name" class="swal2-input" placeholder="Enter subject name" />`,
       showCancelButton: true,
+      confirmButtonText: "Add",
+      preConfirm: () => {
+        const name = document.getElementById("subject-name").value.trim();
+        if (!name) {
+          Swal.showValidationMessage("Subject name is required");
+          return false;
+        }
+        return name;
+      },
     }).then((result) => {
-      if (result.isConfirmed && result.value.trim()) {
+      if (result.isConfirmed) {
         api
-          .post("admin/subjects/", { name: result.value })
+          .post("/admin/subjects/", { name: result.value })
           .then(fetchSubjects)
           .catch((err) => console.error("❌ Add Subject Error:", err));
+      }
+    });
+  };
+
+  const handleEditSubject = (subject) => {
+    Swal.fire({
+      title: "Edit Subject",
+      html: `<input id="edit-subject-name" class="swal2-input" value="${subject.name}" placeholder="Enter new subject name" />`,
+      showCancelButton: true,
+      confirmButtonText: "Update",
+      preConfirm: () => {
+        const newName = document.getElementById("edit-subject-name").value.trim();
+        if (!newName) {
+          Swal.showValidationMessage("Subject name cannot be empty");
+          return false;
+        }
+        return newName;
+      },
+    }).then((result) => {
+      if (result.isConfirmed) {
+        api
+          .put(`admin/subjects/${subject.id}/`, { name: result.value })
+          .then(fetchSubjects)
+          .catch((err) =>
+            console.error("❌ Edit Subject Error:", err)
+          );
       }
     });
   };
@@ -207,23 +258,7 @@ export default function ManageSubjectsPage() {
                 className="edit-btn"
                 onClick={(e) => {
                   e.stopPropagation();
-                  Swal.fire({
-                    title: "Edit Subject",
-                    input: "text",
-                    inputValue: subject.name,
-                    showCancelButton: true,
-                  }).then((result) => {
-                    if (result.isConfirmed && result.value.trim()) {
-                      api
-                        .put(`admin/subjects/${subject.id}/`, {
-                          name: result.value,
-                        })
-                        .then(fetchSubjects)
-                        .catch((err) =>
-                          console.error("❌ Edit Subject Error:", err)
-                        );
-                    }
-                  });
+                  handleEditSubject(subject);
                 }}
               >
                 <FaPen />

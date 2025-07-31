@@ -12,6 +12,7 @@ from django.db.models import F, Q, Count  # ✅ Include Count here
 from django.contrib.auth.models import User
 from django.db.models import Sum
 from api.models import UserProfile, Answer
+from django.db import models
 
 
 
@@ -209,10 +210,10 @@ class SubjectListCreateView(APIView):
             medium = questions.filter(difficulty="medium").count()
             hard = questions.filter(difficulty="hard").count()
 
-            # Get all related answers
-            question_ids = questions.values_list("id", flat=True)
-            correct = Answer.objects.filter(question_id__in=question_ids, is_correct=True).count()
-            wrong = Answer.objects.filter(question_id__in=question_ids, is_correct=False).count()
+            aggregates = questions.aggregate(
+                correct=models.Sum("correct_count"),
+                wrong=models.Sum("wrong_count")
+            )
 
             subject_data.append({
                 "id": subject.id,
@@ -221,19 +222,11 @@ class SubjectListCreateView(APIView):
                 "easy_count": easy,
                 "medium_count": medium,
                 "hard_count": hard,
-                "correct_count": correct,
-                "wrong_count": wrong
+                "correct_count": aggregates["correct"] or 0,
+                "wrong_count": aggregates["wrong"] or 0,
             })
 
         return Response(subject_data)
-
-    def post(self, request):
-        from api.serializers import SubjectSerializer
-        serializer = SubjectSerializer(data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=201)
-        return Response(serializer.errors, status=400)
 
 class SubjectUpdateDeleteView(APIView):
     permission_classes = [IsAdminUser]

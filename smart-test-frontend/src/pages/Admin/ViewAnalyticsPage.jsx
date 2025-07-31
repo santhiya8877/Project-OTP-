@@ -6,202 +6,158 @@ import {
   Cell,
   Tooltip,
   ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
   Legend,
-  AreaChart,
-  Area,
 } from "recharts";
 import "../../styles/ViewAnalyticsPage.css";
 
-const COLORS = ["#FF69B4", "#00BFFF", "#FFA500"];
+const COLORS = ["#4CAF50", "#FF9800", "#F44336", "#00BCD4", "#9C27B0"];
 
 const ViewAnalyticsPage = () => {
-  const [analyticsData, setAnalyticsData] = useState(null);
+  const [analytics, setAnalytics] = useState({});
+  const [subject, setSubject] = useState("All");
   const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
     axios
       .get("http://127.0.0.1:8000/api/get-analytics/")
-      .then((response) => {
-        setAnalyticsData(response.data);
+      .then((res) => {
+        setAnalytics(res.data);
         setLoading(false);
       })
-      .catch((error) => {
-        console.error("Error fetching analytics:", error);
+      .catch((err) => {
+        console.error("Error fetching analytics:", err);
         setLoading(false);
       });
   }, []);
 
-  if (loading) {
-    return (
-      <div className="text-center mt-10 text-xl font-medium">
-        Loading analytics...
-      </div>
-    );
+  if (loading) return <div className="loading">Loading analytics...</div>;
+
+  if (!analytics || !analytics.subject_stats) {
+    return <div className="error">No analytics data found.</div>;
   }
 
-  if (!analyticsData || !analyticsData.results) {
-    return (
-      <div className="text-center mt-10 text-xl text-red-600">
-        No data found!
-      </div>
-    );
-  }
+  const subjects = ["All", ...Object.keys(analytics.subject_stats)];
+  const currentStats = subject === "All"
+    ? { easy: analytics.easy, medium: analytics.medium, hard: analytics.hard }
+    : analytics.subject_stats[subject] || { easy: 0, medium: 0, hard: 0 };
 
-  const {
-    easy_questions,
-    medium_questions,
-    hard_questions,
-    total_questions,
-    results,
-  } = analyticsData;
+  const correct = subject === "All" ? analytics.correct_total : analytics.correct_counts?.[subject] || 0;
+  const incorrect = subject === "All" ? analytics.incorrect_total : analytics.incorrect_counts?.[subject] || 0;
 
-  const pieChartData = [
-    { name: "Easy", value: easy_questions },
-    { name: "Medium", value: medium_questions },
-    { name: "Hard", value: hard_questions },
+  const difficultyData = [
+    { name: "Easy", value: currentStats.easy },
+    { name: "Medium", value: currentStats.medium },
+    { name: "Hard", value: currentStats.hard },
   ];
 
-  const barChartData = [
-    {
-      name: "Questions",
-      Easy: easy_questions,
-      Medium: medium_questions,
-      Hard: hard_questions,
-    },
+  const correctIncorrectData = [
+    { name: "Correct", value: correct },
+    { name: "Incorrect", value: incorrect },
   ];
 
-  const areaChartData = [
-    { name: "Easy", value: easy_questions },
-    { name: "Medium", value: medium_questions },
-    { name: "Hard", value: hard_questions },
-  ];
-
-  const filteredResults = results.filter((res) =>
-    res.user.toString().includes(searchTerm)
-  );
+  const genderStats = analytics.gender_stats || {};
+  const genderData = Object.entries(genderStats).map(([key, value]) => ({
+    name: key,
+    value: value.correct + value.incorrect,
+  }));
 
   return (
-    <div className="view-analytics-container">
-      <h2 className="text-3xl font-bold text-center mb-6 text-indigo-700">
-        📊 Admin Question Analytics
-      </h2>
+    <div className="analytics-container">
+      <div className="header-row">
+        <h1>Analytics Overview</h1>
+        <select
+          className="subject-dropdown enhanced-dropdown"
+          value={subject}
+          onChange={(e) => setSubject(e.target.value)}
+        >
+          {subjects.map((subj, index) => (
+            <option key={index} value={subj}>{subj}</option>
+          ))}
+        </select>
+      </div>
 
-      {/* 3 Charts Row */}
-      <div className="chart-section">
-        {/* Doughnut */}
+      <div className="charts-row">
         <div className="chart-card">
-          <h3 className="chart-title">Doughnut Chart</h3>
-          <ResponsiveContainer width="100%" height={250}>
+          <h3 className="difficulty-title">Difficulty Distribution</h3>
+          <ResponsiveContainer width="100%" height={280}>
             <PieChart>
-              <Pie
-                data={pieChartData}
-                dataKey="value"
-                nameKey="name"
-                outerRadius={80}
-                innerRadius={40}
-                label
-              >
-                {pieChartData.map((_, index) => (
-                  <Cell key={index} fill={COLORS[index % COLORS.length]} />
+              <Pie data={difficultyData} dataKey="value" nameKey="name" outerRadius={90} innerRadius={45} label>
+                {difficultyData.map((_, i) => (
+                  <Cell key={i} fill={COLORS[i % COLORS.length]} />
                 ))}
               </Pie>
               <Tooltip />
+              <Legend />
             </PieChart>
           </ResponsiveContainer>
         </div>
 
-        {/* Bar */}
         <div className="chart-card">
-          <h3 className="chart-title">Bar Chart</h3>
-          <ResponsiveContainer width="100%" height={250}>
-            <BarChart data={barChartData}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" />
-              <YAxis />
+          <h3>Correct vs Incorrect</h3>
+          <ResponsiveContainer width="100%" height={280}>
+            <PieChart>
+              <Pie data={correctIncorrectData} dataKey="value" nameKey="name" outerRadius={90} innerRadius={45} label>
+                <Cell fill="#4CAF50" />
+                <Cell fill="#F44336" />
+              </Pie>
               <Tooltip />
               <Legend />
-              <Bar dataKey="Easy" fill="#FF69B4" />
-              <Bar dataKey="Medium" fill="#00BFFF" />
-              <Bar dataKey="Hard" fill="#FFA500" />
-            </BarChart>
+            </PieChart>
           </ResponsiveContainer>
         </div>
 
-        {/* Area */}
         <div className="chart-card">
-          <h3 className="chart-title">Area Chart</h3>
-          <ResponsiveContainer width="100%" height={250}>
-            <AreaChart data={areaChartData}>
-              <defs>
-                <linearGradient id="colorArea" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#8884d8" stopOpacity={0.8} />
-                  <stop offset="95%" stopColor="#8884d8" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <XAxis dataKey="name" />
-              <YAxis />
-              <CartesianGrid strokeDasharray="3 3" />
+          <h3>Users by Gender</h3>
+          <ResponsiveContainer width="100%" height={280}>
+            <PieChart>
+              <Pie data={genderData} dataKey="value" nameKey="name" outerRadius={90} innerRadius={45} label>
+                {genderData.map((_, i) => (
+                  <Cell key={i} fill={COLORS[i % COLORS.length]} />
+                ))}
+              </Pie>
               <Tooltip />
-              <Area
-                type="monotone"
-                dataKey="value"
-                stroke="#8884d8"
-                fillOpacity={1}
-                fill="url(#colorArea)"
-              />
-            </AreaChart>
+              <Legend />
+            </PieChart>
           </ResponsiveContainer>
         </div>
       </div>
 
-      {/* Summary Cards */}
-      <div className="summary-cards">
-        <div className="card pink">Total Questions: {total_questions}</div>
-        <div className="card blue">Easy: {easy_questions}</div>
-        <div className="card skyblue">Medium: {medium_questions}</div>
-        <div className="card orange">Hard: {hard_questions}</div>
+      <div className="statistics-summary">
+        <h3>Summary</h3>
+        <div className="summary-boxes">
+          <div className="summary-item item-easy">Total Questions: <strong>{analytics.total_questions}</strong></div>
+          <div className="summary-item item-easy">Easy: <strong>{currentStats.easy}</strong></div>
+          <div className="summary-item item-medium">Medium: <strong>{currentStats.medium}</strong></div>
+          <div className="summary-item item-hard">Hard: <strong>{currentStats.hard}</strong></div>
+          <div className="summary-item item-correct">Correct: <strong>{correct}</strong></div>
+          <div className="summary-item item-incorrect">Incorrect: <strong>{incorrect}</strong></div>
+        </div>
       </div>
 
-      {/* User Table with Search */}
-      <div className="user-table-section">
-        <h3 className="text-xl font-semibold text-gray-800 mb-2">
-          👤 Registered Users
-        </h3>
-        <input
-          type="text"
-          placeholder="Filter by User ID..."
-          className="search-input"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
-        />
-        <div className="overflow-x-auto">
-          <table className="user-table">
-           <thead>
-  <tr>
-    <th>User ID</th>
-   
-    <th>Correct</th>
-    <th>Incorrect</th>
-  </tr>
-</thead>
-<tbody>
-  {filteredResults.map((res) => (
-    <tr key={res.user}>
-      <td>{res.user}</td>
-      
-      <td>{res.correct_answers}</td>
-      <td>{res.incorrect_answers}</td>
-    </tr>
-  ))}
-</tbody>
+      <div className="top-users-section">
+        <h2>Top 5 Users</h2>
+        <div className="top-users-list">
+          {analytics.top_users?.map((user, idx) => (
+            <div className="user-card enhanced" key={idx}>
+              <div className="user-avatar-wrapper">
+               <img
+  src={
+    user.image
+      ? `http://127.0.0.1:8000${user.image}`
+      : "/default-avatar.png"
+  }
+  alt="Profile"
+  className="user-avatar"
+/>
 
-          </table>
+              </div>
+              <div className="user-info">
+                <h4>{user.user}</h4>
+                <p><strong>Correct:</strong> {user.correct}</p>
+                <p><strong>Incorrect:</strong> {user.incorrect}</p>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>

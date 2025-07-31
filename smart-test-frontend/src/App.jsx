@@ -18,6 +18,9 @@ import './index.css';
 import AdminDashboard from './pages/Admin/AdminDashboard';
 import ManageSubjectsPage from "./pages/Admin/ManageSubjectsPage";
 import ViewAnalyticsPage from "./pages/Admin/ViewAnalyticsPage";
+import FAQPage from "./pages/FAQ/FAQPage";
+import AboutUsPage from "./pages/US/AboutUsPage";
+import ContactUsPage from "./pages/US/ContactUsPage";
 
 
 export default function App() {
@@ -42,6 +45,9 @@ export default function App() {
         <Route path="/admin-dashboard" element={<AdminDashboard />} />
         <Route path="/admin/subjects" element={<ManageSubjectsPage />} />
       <Route path="/admin/view-analytics" element={<ViewAnalyticsPage />} />
+      <Route path="/faq" element={<FAQPage />} />
+      <Route path="/about" element={<AboutUsPage />} />
+        <Route path="/contact" element={<ContactUsPage />} />
       </Routes>
     </Router>
   );

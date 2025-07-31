@@ -1,94 +1,133 @@
-import React, { useEffect, useState } from 'react';
-import axios from 'axios';
+import React, { useEffect, useState } from "react";
 import '../../styles/ResultPage.css';
-import { FaUserCircle } from "react-icons/fa";
- // ✅ External CSS
- const username = localStorage.getItem("username") || "User";
-
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
 const ResultPage = () => {
-  const [result, setResult] = useState(null);
- const userId = localStorage.getItem("user_id");
-// Replace with real user ID from auth
+  const [resultData, setResultData] = useState(null);
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   useEffect(() => {
-  axios.get(`http://localhost:8000/api/result/?user_id=${userId}`)
-    .then(res => {
-      console.log("Result Data:", res.data);
-      setResult(res.data);
-    })
-    .catch(err => {
-      console.error("Failed to load result:", err);
-    });
-}, []);
+    const userId = localStorage.getItem("user_id");
+    if (!userId) {
+      setError("User ID not found. Please login again.");
+      return;
+    }
 
+    axios
+      .get(`http://localhost:8000/api/result/?user_id=${userId}`)
+      .then((response) => {
+        setResultData(response.data);
+      })
+      .catch((err) => {
+        console.error(err);
+        setError("Failed to fetch result. Please try again.");
+      });
+  }, []);
 
+  const handleBack = () => {
+    navigate("/subjects");
+  };
 
-  if (!result) return <div className="result-loading">Loading result...</div>;
+  if (error) {
+    return (
+      <div className="result-page">
+        <div className="result-container">
+          <h2>Error</h2>
+          <p>{error}</p>
+          <button onClick={handleBack}>Go Back</button>
+        </div>
+      </div>
+    );
+  }
 
-  const { total_questions, correct_answers, wrong_answers, percentage, passed } = result;
+  if (!resultData) {
+    return (
+      <div className="result-page">
+        <div className="result-container">Loading result...</div>
+      </div>
+    );
+  }
+
+  const {
+    username,
+    total_questions,
+    correct_answers,
+    wrong_answers,
+    percentage,
+    passed,
+  } = resultData;
 
   return (
-
-    <div className="result-wrapper">
+    <div className="result-page">
       <div className="result-container">
-        <div className="result-user">
-  <FaUserCircle className="user-icon" />
-  <span className="user-name">{result.username}</span>
-</div>
+        <h1 className="result-heading">Test Result Summary</h1>
 
-        <h2 className={`result-title ${passed ? 'passed' : 'failed'}`}>
-          {passed ? 'Excellent Performance!' : 'Test Result - Failed'}
-        </h2>
-        <p className="result-subtitle">
-          {passed ? "Good job! You've passed your test." : "Don't worry, keep practicing and try again!"}
-        </p>
-
-        <div className="result-progress">
-          <svg className="progress-ring">
-            <circle cx="80" cy="80" r="70" stroke="#E5E7EB" strokeWidth="15" fill="none" />
+        <div className="circular-progress">
+          <svg width="150" height="150">
             <circle
-              cx="80" cy="80" r="70"
-              stroke={passed ? "#10B981" : "#EF4444"}
+              cx="75"
+              cy="75"
+              r="60"
+              stroke="#ddd"
               strokeWidth="15"
               fill="none"
-              strokeDasharray="439.82"
-              strokeDashoffset={439.82 - (439.82 * percentage) / 100}
+            />
+            <circle
+              cx="75"
+              cy="75"
+              r="60"
+              stroke={passed ? "#4CAF50" : "#f44336"}
+              strokeWidth="15"
+              fill="none"
+              strokeDasharray={`${(percentage / 100) * 377} 377`}
+              transform="rotate(-90 75 75)"
               strokeLinecap="round"
             />
-          </svg>
-          <div className="progress-center">
-            <p className="progress-percent" style={{ color: passed ? '#10B981' : '#EF4444' }}>
+            <text
+              x="50%"
+              y="50%"
+              textAnchor="middle"
+              dy=".3em"
+              fontSize="22"
+              fontWeight="bold"
+            >
               {percentage}%
-            </p>
-            <p className="progress-label">Success Rate</p>
-          </div>
+            </text>
+          </svg>
         </div>
 
-        <div className="result-stats">
+        <div className="stat-boxes">
           <div className="stat-box green">
-            <p className="stat-value">{total_questions}</p>
-            <p className="stat-label">Total Questions</p>
+            <h3>Total Questions</h3>
+            <p>{total_questions}</p>
           </div>
           <div className="stat-box blue">
-            <p className="stat-value">{correct_answers}</p>
-            <p className="stat-label">Correct Answers</p>
+            <h3>Correct</h3>
+            <p>{correct_answers}</p>
           </div>
           <div className="stat-box red">
-            <p className="stat-value">{wrong_answers}</p>
-            <p className="stat-label">Wrong Answers</p>
+            <h3>Wrong</h3>
+            <p>{wrong_answers}</p>
           </div>
           <div className="stat-box purple">
-            <p className="stat-value">{percentage}%</p>
-            <p className="stat-label">Overall %</p>
+            <h3>Overall Percentage</h3>
+            <div>{percentage}%</div>
           </div>
         </div>
 
-        <div className="retake-button-container">
-          <button className="retake-button" onClick={() => window.location.href = '/test'}>
-            Retake Test
-          </button>
+        <div className="pass-fail-message">
+          {passed ? (
+            <h2 className="pass">🎉 Congratulations {username}, You Passed!</h2>
+          ) : (
+            <h2 className="fail">❌ Sorry {username}, You Failed.</h2>
+          )}
         </div>
+
+        <button onClick={handleBack} className="back-btn">
+          Back to Subjects
+        </button>
       </div>
     </div>
   );

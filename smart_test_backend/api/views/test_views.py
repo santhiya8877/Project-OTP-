@@ -2,10 +2,13 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from api.models import Question, Subject
+from api.models import Question, Subject, Result, UserProfile, Option
 from api.models import Result
 from django.contrib.auth.models import User
 from django.db.models import Count, Q
 from api.models import Result, UserProfile
+from rest_framework.permissions import IsAdminUser
+from rest_framework.permissions import IsAuthenticated
 
 
 
@@ -22,6 +25,7 @@ class SubjectListView(APIView):
         subjects = Subject.objects.all()
         serializer = SubjectSerializer(subjects, many=True)
         return Response(serializer.data)
+
 
 class AddQuestionView(APIView):
     def post(self, request):
@@ -41,14 +45,38 @@ class StartTestView(APIView):
             "subject_id": subject_id,
             "history": [],
             "seen_questions": set(),
-            "current_level": "medium",
-            "status": "",
-            "easy_count": 0,
-            "easy_wrong": 0,
-            "medium_count": 0,
-            "hard_count": 0
+            "current_level": "medium"
         }
+
+        if user_id != "anonymous":
+            Result.objects.filter(user_id=user_id).delete()
+
         return Response({"message": "Test started"})
+
+# // TOTAL COUNT 7TH AS SAME AS 8TH QUES
+class NextQuestionView(APIView):
+    def get(self, request):
+        user_id = request.query_params.get("user_id", "anonymous")
+        progress = user_progress.get(user_id)
+
+        if not progress:
+            return Response({"error": "Start test first."}, status=400)
+
+        level = progress["current_level"]
+        subject_id = progress["subject_id"]
+
+        questions = Question.objects.filter(subject_id=subject_id, difficulty=level).exclude(id__in=progress["seen_questions"])
+
+        if not questions.exists():
+            return Response({"error": f"No more {level} questions available."}, status=404)
+
+        question = random.choice(questions)
+        progress["seen_questions"].add(question.id)
+        progress["last_question_id"] = question.id
+
+        serializer = QuestionSerializer(question)
+        return Response(serializer.data)
+
 
 class NextQuestionView(APIView):
     def get(self, request):
@@ -77,92 +105,90 @@ class NextQuestionView(APIView):
 
 class SubmitAnswerView(APIView):
     def post(self, request):
-        user_id = request.data.get("user_id", "anonymous")
+        user_id = request.data.get("user_id")
         question_id = request.data.get("question_id")
         selected_option_id = request.data.get("selected_option_id")
 
-        progress = user_progress.get(user_id)
-        if not progress:
-            return Response({"error": "Start test first."}, status=400)
+        if not user_id or not question_id or not selected_option_id:
+            return Response({"error": "Missing required data."}, status=status.HTTP_400_BAD_REQUEST)
 
-        try:
-            question = Question.objects.get(id=question_id)
-            selected_option = question.options.get(id=selected_option_id)
-        except Exception:
-            return Response({"error": "Invalid question or option"}, status=404)
-
-        correct = selected_option.is_correct
-        level = progress["current_level"]
-        progress["history"].append((level, correct))
-
-        if level == "easy":
-            progress["easy_count"] += 1
-            if not correct:
-                progress["easy_wrong"] += 1
-        elif level == "medium":
-            progress["medium_count"] += 1
-        elif level == "hard":
-            progress["hard_count"] += 1
-
-        # Save to DB
         try:
             user = User.objects.get(id=user_id)
-            Result.objects.create(user=user, question=question, is_correct=correct)
-        except User.DoesNotExist:
-            return Response({"error": "User not found"}, status=404)
+            question = Question.objects.get(id=question_id)
+            selected_option = Option.objects.get(id=selected_option_id)
+        except (User.DoesNotExist, Question.DoesNotExist, Option.DoesNotExist):
+            return Response({"error": "Invalid data provided."}, status=status.HTTP_400_BAD_REQUEST)
 
-        # Update stats on question
+        correct = selected_option.is_correct
+
+        progress = user_progress.get(user_id)
+        if not progress:
+            return Response({"error": "Start test first."}, status=status.HTTP_400_BAD_REQUEST)
+
+        level = progress["current_level"]
+        history = progress["history"]
+
+        # Update question stats
         if correct:
             question.correct_count += 1
         else:
             question.wrong_count += 1
         question.save()
 
-        next_level = decide_next_level(progress, correct)
-        progress["current_level"] = next_level
+        # Save result
+        Result.objects.create(user=user, question=question, is_correct=correct)
 
-        if next_level == "PASS":
-            return Response({"finished": True, "status": "PASS"})
-        elif next_level == "FAIL":
-            return Response({"finished": True, "status": "FAIL"})
+        # Update user history
+        history.append((level, correct))
 
-        return Response({"correct": correct, "next_level": next_level})
+        # Count correct/wrong by level
+        medium_correct = sum(1 for l, c in history if l == "medium" and c)
+        medium_wrong = sum(1 for l, c in history if l == "medium" and not c)
+        hard_correct = sum(1 for l, c in history if l == "hard" and c)
+        hard_wrong = sum(1 for l, c in history if l == "hard" and not c)
+        easy_correct = sum(1 for l, c in history if l == "easy" and c)
+        easy_wrong = sum(1 for l, c in history if l == "easy" and not c)
 
-def decide_next_level(progress, correct):
-    h = progress["history"]
-    e = progress["easy_count"]
-    ew = progress["easy_wrong"]
-    m = progress["medium_count"]
-    hd = progress["hard_count"]
-    cl = progress["current_level"]
+        # Adaptive flow logic
+        if level == "medium":
+            medium_questions = [h for h in history if h[0] == "medium"]
+            if len(medium_questions) == 1:
+                progress["current_level"] = "medium" if correct else "easy"
+            elif len(medium_questions) == 2:
+                progress["current_level"] = "hard" if correct else "medium"
+            elif len(medium_questions) == 3:
+                progress["current_level"] = "hard" if correct else "easy"
+            elif len(medium_questions) == 4:
+                return Response({"finished": True, "status": "PASS" if correct else "FAIL"})
 
-    if cl == "medium":
-        if m == 1:
-            return "medium" if correct else "easy"
-        if m == 2:
-            return "hard" if correct else "easy"
-        if m == 3:
-            return "hard" if correct else "medium"
-        if m == 4:
-            return "hard" if correct else "medium"
+        elif level == "hard":
+            if hard_correct == 4:
+                return Response({"finished": True, "status": "PASS"})
+            elif hard_correct in [1, 2, 3] and not correct:
+                progress["current_level"] = "medium"
+            else:
+                progress["current_level"] = "hard"
 
-    if cl == "easy":
-        if e == 1:
-            return "medium" if correct else "easy"
-        if e == 2:
-            return "medium" if correct else "FAIL"
+        elif level == "easy":
+            easy_questions = [h for h in history if h[0] == "easy"]
+            if easy_wrong == 2:
+                return Response({"finished": True, "status": "FAIL"})
+            elif len(easy_questions) == 1:
+                progress["current_level"] = "medium" if correct else "easy"
+            elif len(easy_questions) == 2:
+                return Response({"finished": True, "status": "FAIL" if not correct else "PASS"})
 
-    if cl == "hard":
-        if hd == 1:
-            return "hard" if correct else "medium"
-        if hd == 2:
-            return "hard" if correct else "medium"
-        if hd == 3:
-            return "hard" if correct else "medium"
-        if hd == 4:
-            return "PASS" if correct else "medium"
+        # ✅ Final safeguard: max 8 questions
+        if len(history) >= 8:
+            total_correct = sum(1 for _, c in history if c)
+            status_label = "PASS" if total_correct >= 5 else "FAIL"
+            return Response({"finished": True, "status": status_label})
 
-    return "medium"
+        # Default: send next question
+        return Response({
+            "correct": correct,
+            "next_level": progress["current_level"]
+        })
 
 
 class GetResultView(APIView):
@@ -179,103 +205,93 @@ class GetResultView(APIView):
             correct = results.filter(is_correct=True).count()
 
             return Response({
-                "username": user.username,  # ✅ Add this
+                "username": user.username,
                 "total_questions": total,
                 "correct_answers": correct,
                 "wrong_answers": total - correct,
                 "percentage": int((correct / total) * 100) if total else 0,
-                "passed": correct >= (total * 0.6),
+                "passed": correct >= (total * 0.5),
             })
         except User.DoesNotExist:
             return Response({"error": "User not found"}, status=404)
         except Exception as e:
             return Response({"error": str(e)}, status=500)
-
-# Final decision logic
-def determine_next_level(progress, last_correct):
-    history = progress["history"]
-    hard = progress["hard_count"]
-    medium = progress["medium_count"]
-    easy = progress["easy_count"]
-    easy_wrong = progress["easy_wrong"]
-
-    current = progress["current_level"]
-
-    if current == "medium":
-        if medium == 1:
-            return "medium" if last_correct else "easy"
-        elif medium == 2:
-            return "hard" if last_correct else "easy"
-        elif medium == 3:
-            return "hard" if last_correct else "easy"
-        elif medium == 4:
-            return "hard" if last_correct else "medium"
-
-    elif current == "easy":
-        if easy == 1:
-            return "medium" if last_correct else "easy"
-        elif easy == 2:
-            return "medium" if last_correct else "FAIL"  # 2 wrong → fail
-
-    elif current == "hard":
-        if hard == 1:
-            return "hard" if last_correct else "medium"
-        elif hard == 2:
-            return "hard" if last_correct else "medium"
-        elif hard == 3:
-            return "hard" if last_correct else "medium"
-        elif hard == 4:
-            return "PASS" if last_correct else "medium"
-
-    return "medium"
-
 class EditQuestionView(RetrieveUpdateAPIView):
     queryset = Question.objects.all()
     serializer_class = AddQuestionSerializer
     lookup_field = 'id'
 class GetAnalyticsView(APIView):
     def get(self, request):
-        # Total Questions by Difficulty
-        easy_questions = Question.objects.filter(difficulty='easy').count()
-        medium_questions = Question.objects.filter(difficulty='medium').count()
-        hard_questions = Question.objects.filter(difficulty='hard').count()
+        # Question difficulty counts
+        easy = Question.objects.filter(difficulty='easy').count()
+        medium = Question.objects.filter(difficulty='medium').count()
+        hard = Question.objects.filter(difficulty='hard').count()
+        total_q = easy + medium + hard
 
-        # Return full question list for chart (frontend needs this)
-        questions = Question.objects.values("id", "difficulty")
+        # Gender-based correct/incorrect
+        gender_data = {}
+        for gender in ['Male', 'Female', 'Other']:
+            results = Result.objects.filter(user__userprofile__gender=gender)
+            gender_data[gender] = {
+                'correct': results.filter(is_correct=True).count(),
+                'incorrect': results.filter(is_correct=False).count(),
+            }
 
-        # Total Users & user details for table
-        users = User.objects.all()
+        # Subject-wise question difficulty
+        subj_data = {}
+        for subj in Subject.objects.all():
+            subj_questions = Question.objects.filter(subject=subj)
+            subj_data[subj.name] = {
+                'easy': subj_questions.filter(difficulty='easy').count(),
+                'medium': subj_questions.filter(difficulty='medium').count(),
+                'hard': subj_questions.filter(difficulty='hard').count(),
+            }
+
+        # Per-subject correct/incorrect
+        correct_counts = {}
+        incorrect_counts = {}
+        for subj in Subject.objects.all():
+            correct = Result.objects.filter(
+                question__subject=subj, is_correct=True
+            ).count()
+            incorrect = Result.objects.filter(
+                question__subject=subj, is_correct=False
+            ).count()
+            correct_counts[subj.name] = correct
+            incorrect_counts[subj.name] = incorrect
+
+        # Total correct/incorrect
+        correct_total = Result.objects.filter(is_correct=True).count()
+        incorrect_total = Result.objects.filter(is_correct=False).count()
+
+        # Top 5 users
+        top_users = (
+            Result.objects.values("user")
+            .annotate(correct=Count("id", filter=Q(is_correct=True)),
+                      incorrect=Count("id", filter=Q(is_correct=False)))
+            .order_by("-correct")[:5]
+        )
         user_data = []
-        for user in users:
-            try:
-                profile = user.userprofile
-                mobile = profile.mobile
-            except UserProfile.DoesNotExist:
-                mobile = None
+        for item in top_users:
+            user = User.objects.get(id=item["user"])
+            profile = UserProfile.objects.filter(user=user).first()
             user_data.append({
-                "id": user.id,
-                "username": user.username,
-                "email": user.email,
-                "mobile": mobile
+                "user": user.username,
+                "correct": item["correct"],
+                "incorrect": item["incorrect"],
+                "image": profile.image.url if profile and profile.image else None
             })
 
-        # Results summary
-        results = Result.objects.values('user').annotate(
-            correct_answers=Count('id', filter=Q(is_correct=True)),
-            incorrect_answers=Count('id', filter=Q(is_correct=False))
-        )
-
-        analytics_data = {
-            "questions": list(questions),       # ✅ Required by pie/bar chart
-            "users": user_data,                 # ✅ Required by table
-            "total_questions": easy_questions + medium_questions + hard_questions,
-            "easy_questions": easy_questions,
-            "medium_questions": medium_questions,
-            "hard_questions": hard_questions,
-            "total_users": users.count(),
-            "active_users": User.objects.filter(is_active=True).count(),
-            "inactive_users": User.objects.filter(is_active=False).count(),
-            "results": results,
-        }
-
-        return Response(analytics_data)
+        return Response({
+            "total_questions": total_q,
+            "easy": easy,
+            "medium": medium,
+            "hard": hard,
+            "gender_stats": gender_data,
+            "subject_stats": subj_data,
+            "correct_total": correct_total,
+            "incorrect_total": incorrect_total,
+            "correct_counts": correct_counts,
+            "incorrect_counts": incorrect_counts,
+            "top_users": user_data
+        })
