@@ -1,10 +1,12 @@
+// src/pages/Admin/EditQuestion.jsx
 import React, { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import api from "../../services/api";
 import "../../styles/EditQuestion.css";
 
 const EditQuestion = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [question, setQuestion] = useState(null);
   const [subjects, setSubjects] = useState([]);
 
@@ -80,7 +82,13 @@ const EditQuestion = () => {
           </div>
         ))}
 
-        <button type="submit">Save Changes</button>
+        <div className="edit-actions">
+          <button type="submit" className="save-btn">Save Changes</button>
+          <button type="button" className="back-home-btn" onClick={() => navigate('/admin-dashboard')}>
+   Back to Dashbord
+</button>
+
+        </div>
       </form>
     </div>
   );

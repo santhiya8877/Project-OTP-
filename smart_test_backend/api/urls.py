@@ -43,4 +43,5 @@ path('admin/top-new-users/', admin_views.TopNewUsersView.as_view(), name='top-ne
 path("admin/subjects/", admin_views.SubjectListCreateView.as_view(), name="subject-crud"),
     path("admin/subjects/<int:pk>/", admin_views.SubjectUpdateDeleteView.as_view(), name="subject-update-delete"),
  path('get-analytics/', GetAnalyticsView.as_view(), name='get-analytics'),
+path('reset-password/', auth_views.ResetPasswordView.as_view(), name='reset-password'),
 ]

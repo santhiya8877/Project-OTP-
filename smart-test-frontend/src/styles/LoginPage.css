@@ -5,7 +5,7 @@
   justify-content: center;
   align-items: center;
   padding: 20px;
-  background: linear-gradient(to right, #fbcfe8, #e0f2fe);
+  background: linear-gradient(to right, #ede9fe, #ddd6fe, #c4b5fd, #a78bfa);
   background-size: 400% 400%;
   animation: bgShift 15s ease infinite;
   font-family: "Segoe UI", sans-serif;
@@ -26,13 +26,13 @@
 .title {
   font-size: 28px;
   font-weight: bold;
-  color: #0077b6;
+  color: #6d28d9;
   margin-bottom: 10px;
 }
 
 .subtitle {
   font-size: 14px;
-  color: #495057;
+  color: #7e22ce;
   margin-bottom: 25px;
 }
 
@@ -48,14 +48,15 @@
 }
 
 .login-form input:focus {
-  border-color: #0077b6;
+  border-color: #a855f7;
   outline: none;
+  box-shadow: 0 0 5px #d8b4fe;
 }
 
 /* Submit button */
 .login-btn {
   width: 100%;
-  background: linear-gradient(to right, #00b4d8, #0077b6);
+  background: linear-gradient(to right, #a855f7, #9333ea);
   color: white;
   padding: 12px;
   border: none;
@@ -67,18 +68,18 @@
 
 .login-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(0, 119, 182, 0.4);
+  box-shadow: 0 5px 15px rgba(147, 51, 234, 0.4);
 }
 
 /* Forgot Password */
 .forgot-password {
   margin-top: 10px;
   font-size: 13px;
-  color: #555;
+  color: #6b7280;
 }
 
 .forgot-password span {
-  color: #0077b6;
+  color: #8b5cf6;
   cursor: pointer;
   text-decoration: underline;
 }
@@ -87,11 +88,11 @@
 .register-redirect {
   margin-top: 20px;
   font-size: 14px;
-  color: #495057;
+  color: #6b7280;
 }
 
 .register-redirect span {
-  color: #0077b6;
+  color: #9333ea;
   font-weight: 600;
   cursor: pointer;
   text-decoration: underline;

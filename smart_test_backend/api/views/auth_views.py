@@ -6,6 +6,7 @@ from django.contrib.auth import authenticate
 from rest_framework_simplejwt.tokens import RefreshToken
 from ..serializers import RegisterSerializer
 from django.contrib.auth.models import User
+from django.contrib.auth.hashers import make_password
 
 
 class RegisterView(APIView):

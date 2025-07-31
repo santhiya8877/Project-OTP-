@@ -1,7 +1,9 @@
+// src/pages/User/ResultPage.jsx
 import React, { useEffect, useState } from "react";
-import '../../styles/ResultPage.css';
+import "../../styles/ResultPage.css";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { FaCheckCircle, FaTimesCircle } from "react-icons/fa";
 
 const ResultPage = () => {
   const [resultData, setResultData] = useState(null);
@@ -17,13 +19,8 @@ const ResultPage = () => {
 
     axios
       .get(`http://localhost:8000/api/result/?user_id=${userId}`)
-      .then((response) => {
-        setResultData(response.data);
-      })
-      .catch((err) => {
-        console.error(err);
-        setError("Failed to fetch result. Please try again.");
-      });
+      .then((response) => setResultData(response.data))
+      .catch(() => setError("Failed to fetch result. Please try again."));
   }, []);
 
   const handleBack = () => {
@@ -36,7 +33,9 @@ const ResultPage = () => {
         <div className="result-container">
           <h2>Error</h2>
           <p>{error}</p>
-          <button onClick={handleBack}>Go Back</button>
+          <button className="back-btn" onClick={handleBack}>
+            Back to Subjects
+          </button>
         </div>
       </div>
     );
@@ -45,7 +44,9 @@ const ResultPage = () => {
   if (!resultData) {
     return (
       <div className="result-page">
-        <div className="result-container">Loading result...</div>
+        <div className="result-container">
+          <p>Loading result...</p>
+        </div>
       </div>
     );
   }
@@ -62,70 +63,69 @@ const ResultPage = () => {
   return (
     <div className="result-page">
       <div className="result-container">
-        <h1 className="result-heading">Test Result Summary</h1>
+        <h1 className="result-title">
+          {passed ? "Excellent Performance!" : "Better Luck Next Time"}
+        </h1>
+        <p className="result-subtext">
+          {passed
+            ? "Good job! You've successfully passed your test. Keep up the great work!"
+            : "Don't worry! Practice more and you'll pass the next time."}
+        </p>
 
-        <div className="circular-progress">
-          <svg width="150" height="150">
+        <div className="result-progress">
+          <svg width="160" height="160">
+            <circle cx="80" cy="80" r="70" stroke="#e5e7eb" strokeWidth="15" fill="none" />
             <circle
-              cx="75"
-              cy="75"
-              r="60"
-              stroke="#ddd"
+              cx="80"
+              cy="80"
+              r="70"
+              stroke={passed ? "#22c55e" : "#ef4444"}
               strokeWidth="15"
               fill="none"
-            />
-            <circle
-              cx="75"
-              cy="75"
-              r="60"
-              stroke={passed ? "#4CAF50" : "#f44336"}
-              strokeWidth="15"
-              fill="none"
-              strokeDasharray={`${(percentage / 100) * 377} 377`}
-              transform="rotate(-90 75 75)"
+              strokeDasharray={`${(percentage / 100) * 440} 440`}
+              transform="rotate(-90 80 80)"
               strokeLinecap="round"
             />
-            <text
-              x="50%"
-              y="50%"
-              textAnchor="middle"
-              dy=".3em"
-              fontSize="22"
-              fontWeight="bold"
-            >
+            <text x="50%" y="50%" textAnchor="middle" dy=".3em" fontSize="22" fontWeight="bold">
               {percentage}%
             </text>
           </svg>
         </div>
 
-        <div className="stat-boxes">
+        <div className="stat-grid">
           <div className="stat-box green">
-            <h3>Total Questions</h3>
-            <p>{total_questions}</p>
+            <p className="stat-value">{total_questions}</p>
+            <p className="stat-label">Total Questions</p>
           </div>
           <div className="stat-box blue">
-            <h3>Correct</h3>
-            <p>{correct_answers}</p>
+            <p className="stat-value">{correct_answers}</p>
+            <p className="stat-label">Correct Answers</p>
           </div>
           <div className="stat-box red">
-            <h3>Wrong</h3>
-            <p>{wrong_answers}</p>
+            <p className="stat-value">{wrong_answers}</p>
+            <p className="stat-label">Wrong Answers</p>
           </div>
           <div className="stat-box purple">
-            <h3>Overall Percentage</h3>
-            <div>{percentage}%</div>
+            <p className="stat-value">{percentage}%</p>
+            <p className="stat-label">Overall Percentage</p>
           </div>
         </div>
 
-        <div className="pass-fail-message">
+        <div className="result-msg">
           {passed ? (
-            <h2 className="pass">🎉 Congratulations {username}, You Passed!</h2>
+            <div className="success">
+              <FaCheckCircle className="status-icon pass" />
+              <h2>{username}, You Passed!</h2>
+            </div>
           ) : (
-            <h2 className="fail">❌ Sorry {username}, You Failed.</h2>
+            <div className="failure">
+              <FaTimesCircle className="status-icon fail" />
+              <h2>Sorry {username}, You Failed.</h2>
+            </div>
           )}
         </div>
 
-        <button onClick={handleBack} className="back-btn">
+        <button className="back-btn" onClick={handleBack}>
           Back to Subjects
         </button>
       </div>

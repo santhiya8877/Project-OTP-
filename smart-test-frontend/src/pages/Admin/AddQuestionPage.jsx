@@ -1,7 +1,8 @@
 // src/pages/Admin/AddQuestionPage.jsx
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { FaPlus, FaQuestionCircle } from 'react-icons/fa';
+import { FaPlus, FaQuestionCircle, FaArrowLeft } from 'react-icons/fa';
+import { useNavigate } from 'react-router-dom';
 import '../../styles/AddQuestionPage.css';
 
 const AddQuestionPage = () => {
@@ -17,6 +18,7 @@ const AddQuestionPage = () => {
   const [difficulty, setDifficulty] = useState("easy");
   const [correctCount, setCorrectCount] = useState(0);
   const [wrongCount, setWrongCount] = useState(0);
+  const navigate = useNavigate();
 
   useEffect(() => {
     axios.get("http://localhost:8000/api/subjects/")
@@ -152,6 +154,10 @@ const AddQuestionPage = () => {
             <button onClick={handleSubmit}>
               <FaPlus className="btn-icon" />
               Add Question
+            </button>
+            <button onClick={() => navigate('/admin-dashboard')} className="secondary-button">
+              <FaArrowLeft className="btn-icon" />
+              Back to Dashboard
             </button>
           </div>
         </div>

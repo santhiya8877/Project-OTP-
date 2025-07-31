@@ -1,12 +1,19 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const About = () => {
+  const navigate = useNavigate();
+
+  const handleBack = () => {
+    navigate('/');
+  };
+
   return (
     <div style={{ fontFamily: 'Segoe UI, sans-serif', color: '#333' }}>
       <style>{`
         .about-header {
           text-align: center;
-          background: linear-gradient(to right, #f9f9f9, #f1f1f1);
+          background-color: #e49febff;
           color: #333;
           padding: 50px 20px;
           border-radius: 8px;
@@ -18,7 +25,7 @@ const About = () => {
         }
 
         .call-button {
-          background-color: #3498db;
+          background-color: #c834dbff;
           color: white;
           padding: 10px 20px;
           margin-top: 15px;
@@ -85,6 +92,23 @@ const About = () => {
           background-color: #f4f4f4;
           margin: 0;
         }
+
+        .back-button {
+          display: block;
+          margin: 30px auto 50px;
+          background-color: #b728cdff;
+          color: white;
+          padding: 12px 25px;
+          font-size: 16px;
+          border: none;
+          border-radius: 8px;
+          cursor: pointer;
+          transition: background-color 0.3s ease;
+        }
+
+        .back-button:hover {
+          background-color: #a04594ff;
+        }
       `}</style>
 
       {/* Header */}
@@ -141,9 +165,11 @@ const About = () => {
           <p>Smart Interface</p>
         </div>
       </div>
+
+      {/* Back to Home Button */}
+      <button className="back-button" onClick={handleBack}>⬅Back to Home</button>
     </div>
   );
 };
 
 export default About;
-
