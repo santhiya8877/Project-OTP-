@@ -135,26 +135,20 @@ const ViewAnalyticsPage = () => {
       </div>
 
       <div className="top-users-section">
-        <h2>Top 5 Users</h2>
+        <h2>Recently Active Users</h2>
         <div className="top-users-list">
           {analytics.top_users?.map((user, idx) => (
             <div className="user-card enhanced" key={idx}>
               <div className="user-avatar-wrapper">
-               <img
-  src={
-    user.image
-      ? `http://127.0.0.1:8000${user.image}`
-      : "/default-avatar.png"
-  }
-  alt="Profile"
-  className="user-avatar"
-/>
-
+                <img
+                  src={user.image ? `http://127.0.0.1:8000${user.image}` : "/default-avatar.png"}
+                  alt="Profile"
+                  className="user-avatar"
+                />
               </div>
               <div className="user-info">
                 <h4>{user.user}</h4>
-                <p><strong>Correct:</strong> {user.correct}</p>
-                <p><strong>Incorrect:</strong> {user.incorrect}</p>
+                <p><strong>Last Attempt:</strong> {user.last_attempt}</p>
               </div>
             </div>
           ))}

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import '../../styles/TestPage.css';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 
 const TestPage = () => {
   const [question, setQuestion] = useState(null);
@@ -11,10 +11,8 @@ const TestPage = () => {
   const questionLimit = 8;
 
   const navigate = useNavigate();
-  const location = useLocation();
-
+  const { subjectId } = useParams();
   const userId = localStorage.getItem('user_id') || '1';
-  const subjectId = location?.state?.subjectId || 1;
 
   useEffect(() => {
     startTest();
@@ -86,35 +84,46 @@ const TestPage = () => {
   }
 
   return (
-    <div className="test-container">
-      <div className="question-card">
-        <div className="question-header">
-          {/* <h2>Question {currentProgress + 1} of {questionLimit}</h2> */}
-          {/* <h3>Difficulty: {question.difficulty}</h3> */}
-        </div>
-
-        <div className="question-body">
-          <p className="question-text">{question.question_text}</p>
-          <div className="options-list">
-            {question.options.map((opt) => (
-              <label key={opt.id} className="option-item">
-                <input
-                  type="radio"
-                  name="option"
-                  value={opt.id}
-                  checked={selectedOption === opt.id}
-                  onChange={() => setSelectedOption(opt.id)}
-                />
-                {opt.text}
-              </label>
-            ))}
+    <div className="body">
+      <div className="test-container">
+        <div className="question-card">
+          <div className="question-header">
+            <h2>MOCK TEST</h2>
           </div>
-        </div>
 
-        <div className="question-footer">
-          <button className="submit-btn" onClick={handleSubmitAnswer}>
-            Submit Answer
-          </button>
+          <div className="question-body">
+            <div className="question-box">
+              <p className="question-text">{question.question_text}</p>
+            </div>
+            <div className="options-list">
+              {question.options.map((opt, index) => {
+                const labels = ['A', 'B', 'C', 'D'];
+                return (
+                  <label
+                    key={opt.id}
+                    className={`option-item ${selectedOption === opt.id ? 'selected' : ''}`}
+                  >
+                    <input
+                      type="radio"
+                      name="option"
+                      value={opt.id}
+                      checked={selectedOption === opt.id}
+                      onChange={() => setSelectedOption(opt.id)}
+                      hidden
+                    />
+                    <div className={`option-label label-${labels[index]}`}>{labels[index]}</div>
+                    <div className="option-text">{opt.text}</div>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="question-footer">
+            <button className="submit-btn" onClick={handleSubmitAnswer}>
+              Submit Answer
+            </button>
+          </div>
         </div>
       </div>
     </div>

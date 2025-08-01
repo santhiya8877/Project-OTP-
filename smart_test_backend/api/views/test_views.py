@@ -1,31 +1,22 @@
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
-from api.models import Question, Subject
 from api.models import Question, Subject, Result, UserProfile, Option
-from api.models import Result
 from django.contrib.auth.models import User
 from django.db.models import Count, Q
-from api.models import Result, UserProfile
-from rest_framework.permissions import IsAdminUser
-from rest_framework.permissions import IsAuthenticated
-
-
-
 from api.serializers import QuestionSerializer, SubjectSerializer, AddQuestionSerializer
 import random
 from rest_framework.generics import RetrieveUpdateAPIView
+from django.utils.timezone import localtime
 
 
-# In-memory user session
-user_progress = {}
+user_progress = {}  # In-memory user state tracking
 
 class SubjectListView(APIView):
     def get(self, request):
         subjects = Subject.objects.all()
         serializer = SubjectSerializer(subjects, many=True)
         return Response(serializer.data)
-
 
 class AddQuestionView(APIView):
     def post(self, request):
@@ -34,7 +25,6 @@ class AddQuestionView(APIView):
             serializer.save()
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-
 
 class StartTestView(APIView):
     def post(self, request):
@@ -54,30 +44,6 @@ class StartTestView(APIView):
         return Response({"message": "Test started"})
 
 # // TOTAL COUNT 7TH AS SAME AS 8TH QUES
-class NextQuestionView(APIView):
-    def get(self, request):
-        user_id = request.query_params.get("user_id", "anonymous")
-        progress = user_progress.get(user_id)
-
-        if not progress:
-            return Response({"error": "Start test first."}, status=400)
-
-        level = progress["current_level"]
-        subject_id = progress["subject_id"]
-
-        questions = Question.objects.filter(subject_id=subject_id, difficulty=level).exclude(id__in=progress["seen_questions"])
-
-        if not questions.exists():
-            return Response({"error": f"No more {level} questions available."}, status=404)
-
-        question = random.choice(questions)
-        progress["seen_questions"].add(question.id)
-        progress["last_question_id"] = question.id
-
-        serializer = QuestionSerializer(question)
-        return Response(serializer.data)
-
-
 class NextQuestionView(APIView):
     def get(self, request):
         user_id = request.query_params.get("user_id", "anonymous")
@@ -216,19 +182,16 @@ class GetResultView(APIView):
             return Response({"error": "User not found"}, status=404)
         except Exception as e:
             return Response({"error": str(e)}, status=500)
-class EditQuestionView(RetrieveUpdateAPIView):
-    queryset = Question.objects.all()
-    serializer_class = AddQuestionSerializer
-    lookup_field = 'id'
+
 class GetAnalyticsView(APIView):
     def get(self, request):
-        # Question difficulty counts
+        # Total question count by difficulty
         easy = Question.objects.filter(difficulty='easy').count()
         medium = Question.objects.filter(difficulty='medium').count()
         hard = Question.objects.filter(difficulty='hard').count()
         total_q = easy + medium + hard
 
-        # Gender-based correct/incorrect
+        # Gender-based correct/incorrect stats
         gender_data = {}
         for gender in ['Male', 'Female', 'Other']:
             results = Result.objects.filter(user__userprofile__gender=gender)
@@ -237,7 +200,7 @@ class GetAnalyticsView(APIView):
                 'incorrect': results.filter(is_correct=False).count(),
             }
 
-        # Subject-wise question difficulty
+        # Subject-wise difficulty distribution
         subj_data = {}
         for subj in Subject.objects.all():
             subj_questions = Question.objects.filter(subject=subj)
@@ -247,40 +210,39 @@ class GetAnalyticsView(APIView):
                 'hard': subj_questions.filter(difficulty='hard').count(),
             }
 
-        # Per-subject correct/incorrect
+        # Per-subject correct and incorrect counts
         correct_counts = {}
         incorrect_counts = {}
         for subj in Subject.objects.all():
-            correct = Result.objects.filter(
-                question__subject=subj, is_correct=True
-            ).count()
-            incorrect = Result.objects.filter(
-                question__subject=subj, is_correct=False
-            ).count()
+            correct = Result.objects.filter(question__subject=subj, is_correct=True).count()
+            incorrect = Result.objects.filter(question__subject=subj, is_correct=False).count()
             correct_counts[subj.name] = correct
             incorrect_counts[subj.name] = incorrect
 
-        # Total correct/incorrect
+        # Overall correct/incorrect
         correct_total = Result.objects.filter(is_correct=True).count()
         incorrect_total = Result.objects.filter(is_correct=False).count()
 
-        # Top 5 users
-        top_users = (
-            Result.objects.values("user")
-            .annotate(correct=Count("id", filter=Q(is_correct=True)),
-                      incorrect=Count("id", filter=Q(is_correct=False)))
-            .order_by("-correct")[:5]
-        )
+        # ✅ Recently active 5 unique users (sorted by latest attempt)
+        recent_results = Result.objects.select_related('user').order_by('-date_taken')
+        seen_users = set()
         user_data = []
-        for item in top_users:
-            user = User.objects.get(id=item["user"])
-            profile = UserProfile.objects.filter(user=user).first()
+
+        for result in recent_results:
+            if result.user.id in seen_users:
+                continue
+
+            profile = UserProfile.objects.filter(user=result.user).first()
             user_data.append({
-                "user": user.username,
-                "correct": item["correct"],
-                "incorrect": item["incorrect"],
-                "image": profile.image.url if profile and profile.image else None
+                "user": result.user.username,
+                "image": profile.image.url if profile and profile.image else None,
+                "last_attempt": localtime(result.date_taken).strftime("%d %b %Y, %I:%M %p")
             })
+
+            seen_users.add(result.user.id)
+
+            if len(user_data) == 8:
+                break
 
         return Response({
             "total_questions": total_q,
@@ -295,3 +257,24 @@ class GetAnalyticsView(APIView):
             "incorrect_counts": incorrect_counts,
             "top_users": user_data
         })
+
+
+class EditQuestionView(APIView):
+    def get(self, request, id):
+        try:
+            question = Question.objects.get(id=id)
+            serializer = QuestionSerializer(question)
+            return Response(serializer.data)
+        except Question.DoesNotExist:
+            return Response({"error": "Question not found"}, status=status.HTTP_404_NOT_FOUND)
+
+    def put(self, request, id):
+        try:
+            question = Question.objects.get(id=id)
+            serializer = QuestionSerializer(question, data=request.data)
+            if serializer.is_valid():
+                serializer.save()
+                return Response(serializer.data)
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        except Question.DoesNotExist:
+            return Response({"error": "Question not found"}, status=status.HTTP_404_NOT_FOUND)
